@@ -268,6 +268,80 @@ button{cursor:pointer}
   .welcome{padding-top:5vh}
   .message-body{max-width:86%}
 }
+/* TOBY AI LIVE VOICE */
+.live-voice-btn {
+  border: 1px solid rgba(66,217,255,.35);
+  background: linear-gradient(120deg,rgba(139,92,246,.25),rgba(66,217,255,.15));
+  color: white;
+  padding: 9px 13px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#liveVoiceModal .modal {
+  text-align: center;
+  max-width: 430px;
+}
+
+.voice-orb {
+  width: 145px;
+  height: 145px;
+  margin: 28px auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  background: radial-gradient(circle at 35% 30%,#b99aff,#438bff 55%,#151d35);
+  box-shadow: 0 0 35px rgba(139,92,246,.45);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.voice-orb.listening {
+  animation: voicePulse 1.2s infinite alternate;
+}
+
+.voice-orb.speaking {
+  animation: voicePulse .55s infinite alternate;
+  box-shadow: 0 0 55px rgba(66,217,255,.7);
+}
+
+@keyframes voicePulse {
+  from {transform:scale(1)}
+  to {transform:scale(1.12)}
+}
+
+#liveVoiceStatus {
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#liveVoiceTranscript {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 45px;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+.live-voice-controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.live-voice-controls button {
+  flex: 1;
+  padding: 13px 8px;
+  border-radius: 11px;
+  font-weight: bold;
+}
+
+@media(max-width:720px) {
+  .live-voice-btn {padding:8px;font-size:11px}
+ } 
 </style>
 </head>
 
@@ -318,7 +392,7 @@ button{cursor:pointer}
       <div class="avatar" id="accountAvatar">T</div>
       <div class="account-info">
         <strong id="accountName">My account</strong>
-        <small id="accountEmail">Sign in to Toby AI</small>
+        <small id="accountEmail">Sign in tspamby AI</small>
       </div>
       <span>›</span>
     </button>
@@ -337,7 +411,10 @@ button{cursor:pointer}
       <div class="top-left">
         <button class="icon-btn mobile-menu" onclick="toggleSidebar()">☰</button>
         <h2>Toby AI</h2>
-        <span class="status">Online</span>
+<span class="status">Online</span>
+<button class="live-voice-btn" onclick="openLiveVoice()">
+  🎙 Live Voice
+</button>
       </div>
       <button class="icon-btn" onclick="newChat()" title="New chat">＋</button>
     </header>
@@ -438,7 +515,36 @@ button{cursor:pointer}
 </div>
 
 <div id="toast"></div>
+<!-- TOBY AI LIVE VOICE WINDOW -->
+<div class="overlay" id="liveVoiceModal">
+  <div class="modal">
+    <h2>🎙 Toby AI Live Voice</h2>
+    <p>Talk naturally with Toby AI.</p>
 
+    <div class="voice-orb" id="voiceOrb">✦</div>
+
+    <div id="liveVoiceStatus">Ready to talk</div>
+
+    <div id="liveVoiceTranscript">
+      Press Start and say something.
+    </div>
+
+    <div class="live-voice-controls">
+      <button class="primary" id="liveStartBtn" onclick="startLiveVoice()">
+        ▶ Start
+      </button>
+      <button class="secondary" onclick="stopLiveVoice()">
+        ■ Stop
+      </button>
+    </div>
+
+    <button class="secondary"
+      style="width:100%;margin-top:10px"
+      onclick="closeLiveVoice()">
+      Close
+    </button>
+  </div>
+</div>
 <script>
 "use strict";
 
@@ -1329,6 +1435,299 @@ window.addEventListener("load", async () => {
     toast(error.message);
   }
 });
+ // =====================================
+// TOBY AI LIVE VOICE CONVERSATION
+// =====================================
+
+let liveRecognition = null;
+let liveVoiceActive = false;
+let liveVoiceBusy = false;
+let liveVoiceSession = 0;
+
+function setLiveVoiceStatus(status, animation = "") {
+  $("liveVoiceStatus").textContent = status;
+  $("voiceOrb").className = "voice-orb " + animation;
+}
+
+function openLiveVoice() {
+  if (!clerk || !clerk.user) {
+    toast("Please sign in first.");
+    openAccount();
+    return;
+  }
+
+  $("liveVoiceModal").style.display = "flex";
+  $("liveVoiceTranscript").textContent =
+    "Press Start and say something.";
+  setLiveVoiceStatus("Ready to talk");
+}
+
+function closeLiveVoice() {
+  stopLiveVoice();
+  $("liveVoiceModal").style.display = "none";
+}
+
+function startLiveVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    toast("Live voice is not supported in this browser. Try Chrome.");
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    toast("Speech playback is not supported on this device.");
+    return;
+  }
+
+  if (!clerk || !clerk.user) {
+    toast("Please sign in first.");
+    openAccount();
+    return;
+  }
+
+  if (liveVoiceActive) return;
+
+  liveVoiceActive = true;
+  liveVoiceBusy = false;
+  liveVoiceSession++;
+
+  $("liveStartBtn").disabled = true;
+
+  setLiveVoiceStatus("Listening...", "listening");
+  $("liveVoiceTranscript").textContent =
+    "I'm listening. Speak naturally.";
+
+  startLiveRecognition(liveVoiceSession);
+}
+
+function startLiveRecognition(session) {
+  if (!liveVoiceActive || liveVoiceBusy ||
+      session !== liveVoiceSession) return;
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) return;
+
+  try {
+    if (liveRecognition) {
+      try { liveRecognition.abort(); } catch {}
+    }
+
+    const recognizer = new SpeechRecognition();
+    liveRecognition = recognizer;
+
+    recognizer.lang = "en-US";
+    recognizer.continuous = false;
+    recognizer.interimResults = true;
+    recognizer.maxAlternatives = 1;
+
+    let finalText = "";
+
+    recognizer.onresult = event => {
+      let interim = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+
+        if (result.isFinal) {
+          finalText += result[0].transcript + " ";
+        } else {
+          interim += result[0].transcript;
+        }
+      }
+
+      $("liveVoiceTranscript").textContent =
+        (finalText + interim).trim() || "Listening...";
+    };
+
+    recognizer.onerror = event => {
+      if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+      if (event.error === "not-allowed" ||
+          event.error === "service-not-allowed") {
+        toast("Please allow microphone access in your browser.");
+        stopLiveVoice();
+        return;
+      }
+
+      if (event.error !== "no-speech" &&
+          event.error !== "aborted") {
+        toast("Voice recognition error: " + event.error);
+      }
+    };
+
+    recognizer.onend = () => {
+      if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+      const spoken = finalText.trim();
+
+      if (spoken && !liveVoiceBusy) {
+        handleLiveVoiceMessage(spoken, session);
+      } else if (!liveVoiceBusy) {
+        setTimeout(() => {
+          startLiveRecognition(session);
+        }, 350);
+      }
+    };
+
+    recognizer.start();
+
+  } catch (error) {
+    toast("Couldn't start the microphone. Please try again.");
+    stopLiveVoice();
+  }
+}
+
+async function handleLiveVoiceMessage(spoken, session) {
+  if (!liveVoiceActive || liveVoiceBusy) return;
+
+  liveVoiceBusy = true;
+
+  $("liveVoiceTranscript").textContent = "You: " + spoken;
+  setLiveVoiceStatus("Thinking...");
+
+  if (!clerk || !clerk.user) {
+    toast("Please sign in again.");
+    stopLiveVoice();
+    return;
+  }
+
+  messages.push({
+    role: "user",
+    content: spoken
+  });
+
+  addMessage("user", spoken);
+  showTyping();
+
+  try {
+    const data = await api("/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        messages: messages,
+        conversationId: conversationId,
+        attachment: null
+      })
+    });
+
+    if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+    removeTyping();
+
+    const reply =
+      data.reply ||
+      data.response ||
+      data.message ||
+      data.text ||
+      "I couldn't prepare a reply. Please try again.";
+
+    if (data.conversationId) {
+      conversationId = data.conversationId;
+    }
+
+    messages.push({
+      role: "assistant",
+      content: reply
+    });
+
+    addMessage("assistant", reply);
+
+    $("liveVoiceTranscript").textContent = "Toby: " + reply;
+    setLiveVoiceStatus("Speaking...", "speaking");
+
+    await Promise.allSettled([
+      loadUsage(),
+      loadConversations()
+    ]);
+
+    speakLiveReply(reply, session);
+
+  } catch (error) {
+    removeTyping();
+
+    if (liveVoiceActive && session === liveVoiceSession) {
+      addMessage(
+        "assistant",
+        "Sorry, I couldn't answer. " + error.message
+      );
+
+      $("liveVoiceTranscript").textContent =
+        "There was a problem. Please try again.";
+
+      liveVoiceBusy = false;
+      setLiveVoiceStatus("Listening...", "listening");
+
+      setTimeout(() => startLiveRecognition(session), 500);
+    }
+  }
+}
+
+function speakLiveReply(text, session) {
+  if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(String(text));
+  utterance.lang = "en-US";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  utterance.onend = () => {
+    if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+    liveVoiceBusy = false;
+    setLiveVoiceStatus("Listening...", "listening");
+
+    $("liveVoiceTranscript").textContent =
+      "Your turn. I'm listening.";
+
+    setTimeout(() => {
+      startLiveRecognition(session);
+    }, 350);
+  };
+
+  utterance.onerror = () => {
+    if (!liveVoiceActive || session !== liveVoiceSession) return;
+
+    liveVoiceBusy = false;
+    setLiveVoiceStatus("Listening...", "listening");
+
+    setTimeout(() => {
+      startLiveRecognition(session);
+    }, 500);
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopLiveVoice() {
+  liveVoiceActive = false;
+  liveVoiceBusy = false;
+  liveVoiceSession++;
+
+  if (liveRecognition) {
+    try {
+      liveRecognition.onend = null;
+      liveRecognition.stop();
+    } catch {}
+
+    liveRecognition = null;
+  }
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  $("liveStartBtn").disabled = false;
+  setLiveVoiceStatus("Conversation stopped");
+  $("liveVoiceTranscript").textContent =
+    "Press Start whenever you want to talk again.";
+ }
 </script>
 
 <!-- TOBY AI VIDEO GENERATOR -->
