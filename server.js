@@ -154,6 +154,82 @@ async function initializeDatabase() {
     }
   }
 
+  // =====================================
+  // FRIENDS DATABASE TABLES
+  // =====================================
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS friend_profiles (
+      clerk_user_id TEXT PRIMARY KEY,
+      username TEXT NOT NULL,
+      display_name TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await db.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS
+    friend_profiles_username_unique
+    ON friend_profiles (LOWER(username))
+  `);
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS friend_requests (
+      id BIGSERIAL PRIMARY KEY,
+      sender_id TEXT NOT NULL,
+      receiver_id TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'accepted', 'declined')),
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW(),
+      CHECK (sender_id <> receiver_id),
+      UNIQUE (sender_id, receiver_id)
+    )
+  `);
+
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS friend_requests_receiver_idx
+    ON friend_requests (receiver_id, status, created_at DESC)
+  `);
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS friend_blocks (
+      blocker_id TEXT NOT NULL,
+      blocked_id TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (blocker_id, blocked_id),
+      CHECK (blocker_id <> blocked_id)
+    )
+  `);
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS friend_messages (
+      id BIGSERIAL PRIMARY KEY,
+      sender_id TEXT NOT NULL,
+      receiver_id TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      CHECK (sender_id <> receiver_id)
+    )
+  `);
+
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS friend_messages_chat_idx
+    ON friend_messages (sender_id, receiver_id, created_at DESC)
+  `);
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS friend_reports (
+      id BIGSERIAL PRIMARY KEY,
+      reporter_id TEXT NOT NULL,
+      reported_user_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      CHECK (reporter_id <> reported_user_id)
+    )
+  `);
+
   console.log("Supabase database and chat history ready.");
 }
 
