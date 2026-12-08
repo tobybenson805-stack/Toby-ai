@@ -201,6 +201,39 @@ button{cursor:pointer}
   .message-body{max-width:86%}
   .live-voice-btn{padding:8px;font-size:11px}
 }
+  /* TOBY AI FRIENDS */
+.friends-modal{width:min(650px,100%)}
+.friends-section{
+  margin-top:18px;padding:13px;background:#0b1328;
+  border:1px solid var(--line);border-radius:12px
+}
+.friends-section h3{font-size:14px;margin:0 0 10px}
+.friend-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:11px 0;border-bottom:1px solid var(--line)
+}
+.friend-row:last-child{border-bottom:0}
+.friend-row strong{font-size:13px}
+.friend-row small{display:block;color:var(--muted);margin-top:4px}
+.friend-actions{display:flex;gap:6px;flex-wrap:wrap}
+.friend-actions button{
+  padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--panel2);color:white;font-size:11px
+}
+.friend-primary{
+  background:linear-gradient(120deg,var(--purple),var(--blue))!important;
+  border:0!important;color:white
+}
+.friend-empty{color:var(--muted);font-size:12px;padding:8px 0}
+.friend-chat-box{
+  max-height:250px;overflow-y:auto;padding:10px;background:#080e20;
+  border:1px solid var(--line);border-radius:10px;margin-top:12px
+}
+.friend-message{
+  padding:9px 11px;margin:7px 0;background:#1b2948;
+  border-radius:10px;font-size:13px;overflow-wrap:anywhere
+}
+.friend-message small{display:block;color:var(--muted);margin-bottom:4px}
 </style>
 </head>
 
@@ -216,7 +249,9 @@ button{cursor:pointer}
     </div>
 
     <button class="new-chat" onclick="newChat()">＋ New chat</button>
-
+<button class="new-chat" onclick="openFriends()" style="margin-top:10px">
+  👥 Friends
+</button>
     <div class="section-label">RECENT CHATS</div>
     <input id="chatSearch" type="search" placeholder="🔎 Search your chats..." oninput="searchChats()">
 
@@ -392,7 +427,51 @@ button{cursor:pointer}
     </div>
   </div>
 </div>
+<div class="overlay" id="friendsModal" onclick="if(event.target===this)closeFriends()">
+  <div class="modal friends-modal">
+    <h2>👥 Toby AI Friends</h2>
+    <p>Connect with people you know and chat with accepted friends.</p>
 
+    <div class="friends-section">
+      <h3>Your profile</h3>
+      <input id="friendUsername" placeholder="Choose a username">
+      <input id="friendDisplayName" placeholder="Your display name">
+      <button class="primary" style="width:100%;margin-top:10px" onclick="saveFriendProfile()">Save profile</button>
+      <div id="friendProfileStatus" class="friend-empty"></div>
+    </div>
+
+    <div class="friends-section">
+      <h3>Find friends</h3>
+      <input id="friendSearchInput" placeholder="Search by username">
+      <button class="primary" style="width:100%;margin-top:10px" onclick="searchFriends()">Search</button>
+      <div id="friendSearchResults"></div>
+    </div>
+
+    <div class="friends-section">
+      <h3>Friend requests</h3>
+      <div id="friendRequests" class="friend-empty">Loading requests...</div>
+    </div>
+
+    <div class="friends-section">
+      <h3>My friends</h3>
+      <div id="myFriends" class="friend-empty">Loading friends...</div>
+    </div>
+
+    <div class="friends-section" id="friendChatSection" style="display:none">
+      <h3 id="friendChatTitle">Private chat</h3>
+      <div id="friendMessages" class="friend-chat-box"></div>
+      <input id="friendMessageInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendFriendMessage()">
+      <button class="primary" style="width:100%;margin-top:8px" onclick="sendFriendMessage()">Send message</button>
+
+      <div class="friend-actions" style="margin-top:12px">
+        <button onclick="blockCurrentFriend()">Block</button>
+        <button onclick="reportCurrentFriend()">Report</button>
+      </div>
+    </div>
+
+    <button class="secondary" style="width:100%;margin-top:15px" onclick="closeFriends()">Close</button>
+  </div>
+  </div>
 <div id="toast"></div>
 
 <script>
