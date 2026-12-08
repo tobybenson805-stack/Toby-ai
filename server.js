@@ -843,6 +843,588 @@ const conversationText = messages
 });
 
 // =====================================
+// TOBY AI FRIENDS API
+// =====================================
+
+function validUsername(value) {
+  return typeof value === "string" &&
+    /^[a-zA-Z0-9_]{3,20}$/.test(value);
+}
+
+async function isBlocked(userA, userB) {
+  const result = await db.query(
+    `SELECT 1
+     FROM friend_blocks
+     WHERE (blocker_id = $1 AND blocked_id = $2)
+        OR (blocker_id = $2 AND blocked_id = $1)
+     LIMIT 1`,
+    [userA, userB]
+  );
+
+  return result.rows.length > 0;
+}
+
+async function areFriends(userA, userB) {
+  const result = await db.query(
+    `SELECT 1
+     FROM friend_requests
+     WHERE status = 'accepted'
+       AND (
+         (sender_id = $1 AND receiver_id = $2)
+         OR
+         (sender_id = $2 AND receiver_id = $1)
+       )
+     LIMIT 1`,
+    [userA, userB]
+  );
+
+  return result.rows.length > 0;
+}
+
+// CREATE OR UPDATE YOUR PROFILE
+app.get("/friends/profile", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const result = await db.query(
+      `SELECT username, display_name
+       FROM friend_profiles
+       WHERE clerk_user_id = $1`,
+      [userId]
+    );
+
+    res.json({
+      profile: result.rows[0] || null
+    });
+  } catch (error) {
+    console.error("Friend profile error:", error.message);
+    res.status(500).json({ error: "Could not load profile." });
+  }
+});
+
+app.put("/friends/profile", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.body.username || "").trim();
+    const displayName = String(req.body.displayName || "").trim();
+
+    if (!validUsername(username)) {
+      return res.status(400).json({
+        error: "Username must be 3–20 characters and use only letters, numbers, or underscores."
+      });
+    }
+
+    if (displayName.length > 40) {
+      return res.status(400).json({
+        error: "Display name must be 40 characters or fewer."
+      });
+    }
+
+    const result = await db.query(
+      `INSERT INTO friend_profiles
+         (clerk_user_id, username, display_name)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (clerk_user_id)
+       DO UPDATE SET
+         username = EXCLUDED.username,
+         display_name = EXCLUDED.display_name,
+         updated_at = NOW()
+       RETURNING username, display_name`,
+      [userId, username.toLowerCase(), displayName]
+    );
+
+    res.json({ profile: result.rows[0] });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        error: "That username is already taken."
+      });
+    }
+
+    console.error("Save profile error:", error.message);
+    res.status(500).json({ error: "Could not save profile." });
+  }
+});
+
+// SEARCH FOR USERS
+app.get("/friends/search", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const query = String(req.query.username || "")
+      .trim()
+      .toLowerCase();
+
+    if (query.length < 2 || query.length > 20) {
+      return res.status(400).json({
+        error: "Enter at least 2 username characters."
+      });
+    }
+
+    const result = await db.query(
+      `SELECT p.username, p.display_name
+       FROM friend_profiles p
+       WHERE p.clerk_user_id <> $1
+         AND p.username LIKE $2
+         AND NOT EXISTS (
+           SELECT 1 FROM friend_blocks b
+           WHERE (b.blocker_id = $1 AND b.blocked_id = p.clerk_user_id)
+              OR (b.blocker_id = p.clerk_user_id AND b.blocked_id = $1)
+         )
+       ORDER BY p.username
+       LIMIT 20`,
+      [userId, `%${query}%`]
+    );
+
+    res.json({ users: result.rows });
+  } catch (error) {
+    console.error("Friend search error:", error.message);
+    res.status(500).json({ error: "Could not search users." });
+  }
+});
+
+// SEND A FRIEND REQUEST
+app.post("/friends/requests", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.body.username || "")
+      .trim()
+      .toLowerCase();
+
+    if (!validUsername(username)) {
+      return res.status(400).json({
+        error: "Enter a valid username."
+      });
+    }
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const targetId = target.rows[0].clerk_user_id;
+
+    if (targetId === userId) {
+      return res.status(400).json({
+        error: "You cannot add yourself."
+      });
+    }
+
+    if (await isBlocked(userId, targetId)) {
+      return res.status(403).json({
+        error: "This connection is unavailable."
+      });
+    }
+
+    if (await areFriends(userId, targetId)) {
+      return res.status(409).json({
+        error: "You are already friends."
+      });
+    }
+
+    const incoming = await db.query(
+      `SELECT id
+       FROM friend_requests
+       WHERE sender_id = $1
+         AND receiver_id = $2
+         AND status = 'pending'`,
+      [targetId, userId]
+    );
+
+    if (incoming.rows.length) {
+      return res.status(409).json({
+        error: "This user has already sent you a request. Check your requests."
+      });
+    }
+
+    const existing = await db.query(
+      `SELECT id, status
+       FROM friend_requests
+       WHERE sender_id = $1 AND receiver_id = $2`,
+      [userId, targetId]
+    );
+
+    if (existing.rows.length) {
+      if (existing.rows[0].status === "pending") {
+        return res.status(409).json({
+          error: "Friend request already sent."
+        });
+      }
+
+      await db.query(
+        `UPDATE friend_requests
+         SET status = 'pending', updated_at = NOW()
+         WHERE id = $1`,
+        [existing.rows[0].id]
+      );
+    } else {
+      await db.query(
+        `INSERT INTO friend_requests (sender_id, receiver_id)
+         VALUES ($1, $2)`,
+        [userId, targetId]
+      );
+    }
+
+    res.json({ message: "Friend request sent." });
+  } catch (error) {
+    console.error("Send request error:", error.message);
+    res.status(500).json({ error: "Could not send friend request." });
+  }
+});
+
+// VIEW RECEIVED FRIEND REQUESTS
+app.get("/friends/requests", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const result = await db.query(
+      `SELECT
+         r.id,
+         p.username,
+         p.display_name,
+         r.created_at
+       FROM friend_requests r
+       JOIN friend_profiles p
+         ON p.clerk_user_id = r.sender_id
+       WHERE r.receiver_id = $1
+         AND r.status = 'pending'
+         AND NOT EXISTS (
+           SELECT 1 FROM friend_blocks b
+           WHERE (b.blocker_id = $1 AND b.blocked_id = r.sender_id)
+              OR (b.blocker_id = r.sender_id AND b.blocked_id = $1)
+         )
+       ORDER BY r.created_at DESC
+       LIMIT 50`,
+      [userId]
+    );
+
+    res.json({ requests: result.rows });
+  } catch (error) {
+    console.error("Load requests error:", error.message);
+    res.status(500).json({ error: "Could not load requests." });
+  }
+});
+
+// ACCEPT OR DECLINE A FRIEND REQUEST
+app.post("/friends/requests/:id/respond", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const requestId = req.params.id;
+    const action = req.body.action;
+
+    if (!/^\d+$/.test(requestId) ||
+        !["accept", "decline"].includes(action)) {
+      return res.status(400).json({
+        error: "Invalid request or action."
+      });
+    }
+
+    const request = await db.query(
+      `SELECT id, sender_id
+       FROM friend_requests
+       WHERE id = $1
+         AND receiver_id = $2
+         AND status = 'pending'`,
+      [requestId, userId]
+    );
+
+    if (!request.rows.length) {
+      return res.status(404).json({
+        error: "Friend request not found."
+      });
+    }
+
+    const senderId = request.rows[0].sender_id;
+
+    if (await isBlocked(userId, senderId)) {
+      return res.status(403).json({
+        error: "This connection is unavailable."
+      });
+    }
+
+    await db.query(
+      `UPDATE friend_requests
+       SET status = $1, updated_at = NOW()
+       WHERE id = $2 AND receiver_id = $3`,
+      [action === "accept" ? "accepted" : "declined", requestId, userId]
+    );
+
+    res.json({
+      message: action === "accept"
+        ? "Friend request accepted."
+        : "Friend request declined."
+    });
+  } catch (error) {
+    console.error("Respond request error:", error.message);
+    res.status(500).json({ error: "Could not respond to request." });
+  }
+});
+
+// VIEW FRIENDS
+app.get("/friends", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const result = await db.query(
+      `SELECT p.username, p.display_name
+       FROM friend_requests r
+       JOIN friend_profiles p
+         ON p.clerk_user_id =
+           CASE
+             WHEN r.sender_id = $1 THEN r.receiver_id
+             ELSE r.sender_id
+           END
+       WHERE r.status = 'accepted'
+         AND (r.sender_id = $1 OR r.receiver_id = $1)
+         AND NOT EXISTS (
+           SELECT 1 FROM friend_blocks b
+           WHERE (b.blocker_id = $1 AND b.blocked_id = p.clerk_user_id)
+              OR (b.blocker_id = p.clerk_user_id AND b.blocked_id = $1)
+         )
+       ORDER BY p.username
+       LIMIT 200`,
+      [userId]
+    );
+
+    res.json({ friends: result.rows });
+  } catch (error) {
+    console.error("Friends list error:", error.message);
+    res.status(500).json({ error: "Could not load friends." });
+  }
+});
+
+// LOAD PRIVATE MESSAGES
+app.get("/friends/messages/:username", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.params.username || "").toLowerCase();
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "Friend not found." });
+    }
+
+    const friendId = target.rows[0].clerk_user_id;
+
+    if (await isBlocked(userId, friendId) ||
+        !(await areFriends(userId, friendId))) {
+      return res.status(403).json({
+        error: "You cannot open this conversation."
+      });
+    }
+
+    const result = await db.query(
+      `SELECT id, sender_id, receiver_id, content, created_at
+       FROM friend_messages
+       WHERE (sender_id = $1 AND receiver_id = $2)
+          OR (sender_id = $2 AND receiver_id = $1)
+       ORDER BY created_at DESC
+       LIMIT 100`,
+      [userId, friendId]
+    );
+
+    res.json({ messages: result.rows.reverse() });
+  } catch (error) {
+    console.error("Load private messages error:", error.message);
+    res.status(500).json({ error: "Could not load messages." });
+  }
+});
+
+// SEND A PRIVATE MESSAGE
+app.post("/friends/messages/:username", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.params.username || "").toLowerCase();
+    const content = String(req.body.content || "").trim();
+
+    if (!content || content.length > 2000) {
+      return res.status(400).json({
+        error: "Message must contain 1–2000 characters."
+      });
+    }
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "Friend not found." });
+    }
+
+    const friendId = target.rows[0].clerk_user_id;
+
+    if (await isBlocked(userId, friendId) ||
+        !(await areFriends(userId, friendId))) {
+      return res.status(403).json({
+        error: "You can only message accepted friends."
+      });
+    }
+
+    const result = await db.query(
+      `INSERT INTO friend_messages (sender_id, receiver_id, content)
+       VALUES ($1, $2, $3)
+       RETURNING id, sender_id, receiver_id, content, created_at`,
+      [userId, friendId, content]
+    );
+
+    res.json({ message: result.rows[0] });
+  } catch (error) {
+    console.error("Send private message error:", error.message);
+    res.status(500).json({ error: "Could not send message." });
+  }
+});
+
+// BLOCK A USER
+app.post("/friends/block", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.body.username || "").toLowerCase();
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const blockedId = target.rows[0].clerk_user_id;
+
+    if (blockedId === userId) {
+      return res.status(400).json({
+        error: "You cannot block yourself."
+      });
+    }
+
+    await db.query(
+      `INSERT INTO friend_blocks (blocker_id, blocked_id)
+       VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [userId, blockedId]
+    );
+
+    res.json({ message: "User blocked." });
+  } catch (error) {
+    console.error("Block user error:", error.message);
+    res.status(500).json({ error: "Could not block user." });
+  }
+});
+
+// UNBLOCK A USER
+app.delete("/friends/block/:username", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.params.username || "").toLowerCase();
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    await db.query(
+      `DELETE FROM friend_blocks
+       WHERE blocker_id = $1 AND blocked_id = $2`,
+      [userId, target.rows[0].clerk_user_id]
+    );
+
+    res.json({ message: "User unblocked." });
+  } catch (error) {
+    console.error("Unblock user error:", error.message);
+    res.status(500).json({ error: "Could not unblock user." });
+  }
+});
+
+// REPORT A USER
+app.post("/friends/report", async (req, res) => {
+  try {
+    const userId = requireLogin(req, res);
+    if (!userId) return;
+
+    const username = String(req.body.username || "").toLowerCase();
+    const reason = String(req.body.reason || "").trim();
+
+    if (!reason || reason.length > 500) {
+      return res.status(400).json({
+        error: "Please enter a reason of up to 500 characters."
+      });
+    }
+
+    const target = await db.query(
+      `SELECT clerk_user_id
+       FROM friend_profiles
+       WHERE username = $1`,
+      [username]
+    );
+
+    if (!target.rows.length) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const reportedId = target.rows[0].clerk_user_id;
+
+    if (reportedId === userId) {
+      return res.status(400).json({
+        error: "You cannot report yourself."
+      });
+    }
+
+    await db.query(
+      `INSERT INTO friend_reports
+       (reporter_id, reported_user_id, reason)
+       VALUES ($1, $2, $3)`,
+      [userId, reportedId, reason]
+    );
+
+    res.json({ message: "Report submitted." });
+  } catch (error) {
+    console.error("Report user error:", error.message);
+    res.status(500).json({ error: "Could not submit report." });
+  }
+});
+
+// =====================================
 // IMAGE GENERATION
 // =====================================
 
