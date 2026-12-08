@@ -1,4 +1,4 @@
-  
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,27 +11,17 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#080b18;
-  --panel:#10162a;
-  --panel2:#151d35;
-  --line:rgba(145,165,255,.15);
-  --text:#f4f6ff;
-  --muted:#9ba8c7;
-  --purple:#8b5cf6;
-  --blue:#438bff;
-  --cyan:#42d9ff;
+  --bg:#080b18;--panel:#10162a;--panel2:#151d35;
+  --line:rgba(145,165,255,.15);--text:#f4f6ff;
+  --muted:#9ba8c7;--purple:#8b5cf6;--blue:#438bff;--cyan:#42d9ff;
 }
 body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at 15% 0%,rgba(91,55,190,.20),transparent 38%),
-    radial-gradient(ellipse at 90% 90%,rgba(31,116,220,.13),transparent 40%),
-    var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
+  margin:0;background:
+  radial-gradient(ellipse at 15% 0%,rgba(91,55,190,.20),transparent 38%),
+  radial-gradient(ellipse at 90% 90%,rgba(31,116,220,.13),transparent 40%),
+  var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;
 }
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .app{display:flex;height:100dvh;overflow:hidden}
 .sidebar{
@@ -40,119 +30,80 @@ button{cursor:pointer}
   display:flex;flex-direction:column;z-index:10;
 }
 .brand{display:flex;align-items:center;gap:11px;margin-bottom:24px}
-.logo{
-  width:42px;height:42px;border-radius:14px;
-  display:grid;place-items:center;font-size:22px;font-weight:bold;
-  background:linear-gradient(135deg,var(--purple),var(--blue));
-  box-shadow:0 0 24px rgba(115,91,255,.35)
+.logo,.welcome-logo,.message-avatar,.avatar{
+  display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--blue));
 }
-.brand-name{font-size:21px;font-weight:800;letter-spacing:.3px}
+.logo{width:42px;height:42px;border-radius:14px;font-size:22px;font-weight:bold}
+.brand-name{font-size:21px;font-weight:800}
 .brand-small{font-size:11px;color:var(--muted);margin-top:3px}
 .new-chat{
   width:100%;padding:13px;border:1px solid rgba(139,92,246,.4);
   border-radius:12px;color:white;font-weight:bold;
   background:linear-gradient(110deg,rgba(139,92,246,.25),rgba(67,139,255,.16));
 }
-.section-label{
-  color:#7e8cac;font-size:11px;font-weight:bold;
-  letter-spacing:1.5px;margin:25px 0 10px;
+.section-label{color:#7e8cac;font-size:11px;font-weight:bold;letter-spacing:1.5px;margin:25px 0 10px}
+#chatSearch{
+  width:100%;padding:12px;margin-bottom:12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);color:white;outline:none;
 }
 .recent-list{overflow-y:auto;flex:1}
 .recent-item{
-  width:100%;display:block;text-align:left;padding:11px 12px;
-  margin-bottom:5px;border:1px solid transparent;border-radius:10px;
-  background:transparent;color:#cbd4ee;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;font-size:13px;
+  width:100%;display:block;text-align:left;padding:11px 12px;margin-bottom:5px;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:#cbd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;
 }
-.recent-item:hover,.recent-item.active{
-  background:rgba(111,105,220,.14);border-color:var(--line);color:white
-}
-.usage-card{
-  padding:14px;border-radius:13px;background:var(--panel);
-  border:1px solid var(--line);margin-top:15px
-}
+.recent-item:hover,.recent-item.active{background:rgba(111,105,220,.14);border-color:var(--line);color:white}
+.usage-card{padding:14px;border-radius:13px;background:var(--panel);border:1px solid var(--line);margin-top:15px}
 .usage-top{display:flex;justify-content:space-between;font-size:12px}
 .usage-top span:last-child{color:var(--cyan)}
 .progress{height:6px;background:#26304b;border-radius:10px;margin-top:11px;overflow:hidden}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan))}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .2s}
 .account-button{
-  display:flex;align-items:center;gap:10px;width:100%;padding:12px;
-  margin-top:14px;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);color:white;text-align:left
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin-top:14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);color:white;text-align:left;
 }
-.avatar{
-  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--purple),var(--blue));font-weight:bold
-}
+.avatar{width:34px;height:34px;border-radius:50%;font-weight:bold}
 .account-info{min-width:0;flex:1}
-.account-info strong{font-size:13px;display:block}
-.account-info small{color:var(--muted);font-size:11px}
+.account-info strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}
+.account-info small{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;display:block}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .topbar{
-  height:66px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:space-between;padding:0 23px;
-  border-bottom:1px solid var(--line);background:rgba(8,11,24,.65);
-  backdrop-filter:blur(14px)
+  height:66px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 23px;border-bottom:1px solid var(--line);background:rgba(8,11,24,.65);
+  backdrop-filter:blur(14px);
 }
-.top-left{display:flex;align-items:center;gap:12px}
+.top-left{display:flex;align-items:center;gap:12px;min-width:0}
 .topbar h2{font-size:15px;margin:0}
 .status{font-size:11px;color:#70e7bd;display:flex;align-items:center;gap:6px}
 .status:before{content:"";width:7px;height:7px;border-radius:50%;background:#4de0a8}
+.status.offline{color:#ff9292}
+.status.offline:before{background:#ff6868}
 .icon-btn{
   border:1px solid var(--line);background:var(--panel);color:white;
-  width:38px;height:38px;border-radius:11px;font-size:17px
+  width:38px;height:38px;border-radius:11px;font-size:17px;
 }
- .mobile-menu{display:none}
-  .sidebar-backdrop {
-  display: none;
-}
-
-@media(max-width:720px) {
-  .sidebar-backdrop.active {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.65);
-    z-index: 9;
-  }
-
-  .sidebar {
-    z-index: 10;
-  }
-}
+.mobile-menu{display:none}
+.sidebar-backdrop{display:none}
 .chat-area{flex:1;overflow-y:auto;padding:25px 18px 20px}
 .chat-content{max-width:850px;margin:0 auto}
 .welcome{text-align:center;padding:8vh 12px 25px}
 .welcome-logo{
   width:75px;height:75px;border-radius:25px;margin:0 auto 20px;
-  display:grid;place-items:center;font-size:37px;
-  background:linear-gradient(135deg,var(--purple),var(--blue));
-  box-shadow:0 0 45px rgba(119,94,255,.3)
+  font-size:37px;box-shadow:0 0 45px rgba(119,94,255,.3);
 }
 .welcome h1{font-size:clamp(27px,5vw,42px);margin:0 0 12px}
-.gradient{
-  background:linear-gradient(90deg,#b99aff,#53caff);
-  -webkit-background-clip:text;background-clip:text;color:transparent
-}
+.gradient{background:linear-gradient(90deg,#b99aff,#53caff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .welcome p{color:var(--muted);line-height:1.6;font-size:14px}
-.suggestions{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;max-width:650px;margin:25px auto
-}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:650px;margin:25px auto}
 .suggestion{
-  text-align:left;padding:15px;border:1px solid var(--line);
-  border-radius:13px;background:rgba(20,29,53,.7);color:white;
-  font-size:13px;line-height:1.5
+  text-align:left;padding:15px;border:1px solid var(--line);border-radius:13px;
+  background:rgba(20,29,53,.7);color:white;font-size:13px;line-height:1.5;
 }
 .suggestion:hover{border-color:var(--purple);background:rgba(139,92,246,.12)}
 .suggestion span{display:block;font-size:19px;margin-bottom:7px}
 .message{display:flex;gap:11px;margin:22px 0;align-items:flex-start}
 .message.user{flex-direction:row-reverse}
-.message-avatar{
-  width:32px;height:32px;flex-shrink:0;border-radius:11px;
-  display:grid;place-items:center;font-size:13px;font-weight:bold;
-  background:linear-gradient(135deg,var(--purple),var(--blue))
-}
+.message-avatar{width:32px;height:32px;flex-shrink:0;border-radius:11px;font-size:13px;font-weight:bold}
 .message.user .message-avatar{background:#263958}
 .message-body{max-width:min(82%,700px);min-width:0}
 .message-name{font-size:11px;color:var(--muted);margin:2px 0 7px}
@@ -160,106 +111,87 @@ button{cursor:pointer}
 .bubble{
   padding:13px 15px;border:1px solid var(--line);border-radius:4px 15px 15px;
   background:rgba(20,28,50,.85);font-size:14px;line-height:1.7;
-  overflow-wrap:anywhere;white-space:pre-wrap
+  overflow-wrap:anywhere;white-space:pre-wrap;
 }
-.message.user .bubble{
-  background:linear-gradient(135deg,rgba(104,76,190,.35),rgba(43,104,180,.25));
-  border-radius:15px 4px 15px 15px
-}
-.bubble img{max-width:100%;border-radius:10px}
-.message-actions{display:flex;gap:7px;margin-top:7px}
+.message.user .bubble{background:linear-gradient(135deg,rgba(104,76,190,.35),rgba(43,104,180,.25));border-radius:15px 4px 15px 15px}
+.bubble img{max-width:100%;max-height:420px;object-fit:contain;border-radius:10px;display:block;margin-top:8px}
+.message-actions{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
 .message-actions button{
   background:transparent;border:1px solid var(--line);color:var(--muted);
-  border-radius:8px;padding:5px 9px;font-size:11px
+  border-radius:8px;padding:5px 9px;font-size:11px;
 }
 .typing{color:var(--muted);font-size:13px;padding:10px}
-.composer-wrap{
-  padding:12px 18px 18px;background:linear-gradient(transparent,rgba(8,11,24,.96) 22%)
-}
-.composer{max-width:850px;margin:auto}
+.composer-wrap{padding:12px 18px 18px;background:linear-gradient(transparent,rgba(8,11,24,.96) 22%)}
+.composer{max-width:850px;margin:auto;position:relative}
 .attachment-preview{
-  display:none;
-  padding:10px;
-  margin-bottom:8px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  color:var(--muted);
-  font-size:12px;
-  background:var(--panel);
+  display:none;padding:10px;margin-bottom:8px;border:1px solid var(--line);
+  border-radius:12px;color:var(--muted);font-size:12px;background:var(--panel);
 }
-.attachment-preview img{
-  display:block;
-  max-width:180px;
-  max-height:180px;
-  object-fit:contain;
-  border-radius:10px;
-  margin-bottom:8px;
-}
-  
+.attachment-preview img{display:block;max-width:180px;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:8px}
 .input-box{
-  display:flex;align-items:flex-end;gap:8px;padding:10px;
-  border:1px solid rgba(137,151,255,.25);border-radius:18px;
-  background:rgba(17,24,45,.97);
-  box-shadow:0 10px 35px rgba(0,0,0,.22)
+  display:flex;align-items:flex-end;gap:8px;padding:10px;border:1px solid rgba(137,151,255,.25);
+  border-radius:18px;background:rgba(17,24,45,.97);box-shadow:0 10px 35px rgba(0,0,0,.22);
 }
 .input-box:focus-within{border-color:rgba(139,92,246,.8);box-shadow:0 0 0 3px rgba(139,92,246,.09)}
-#message{
-  flex:1;min-width:0;max-height:150px;resize:none;outline:none;
-  border:0;background:transparent;color:white;padding:10px 5px;
-  font-size:14px;line-height:1.5
-}
+#message{flex:1;min-width:0;max-height:150px;resize:none;outline:none;border:0;background:transparent;color:white;padding:10px 5px;font-size:14px;line-height:1.5}
 #message::placeholder{color:#74809e}
-.tool-btn{
-  width:38px;height:38px;flex-shrink:0;border:0;border-radius:11px;
-  background:transparent;color:#aebbd8;font-size:18px
-}
+.tool-btn{width:38px;height:38px;flex-shrink:0;border:0;border-radius:11px;background:transparent;color:#aebbd8;font-size:18px}
 .tool-btn:hover{background:#252e4b;color:white}
-.send-btn{
-  width:40px;height:40px;flex-shrink:0;border:0;border-radius:12px;
-  color:white;background:linear-gradient(135deg,var(--purple),var(--blue));
-  font-size:17px
-}
+.send-btn{width:40px;height:40px;flex-shrink:0;border:0;border-radius:12px;color:white;background:linear-gradient(135deg,var(--purple),var(--blue));font-size:17px}
 .send-btn:disabled{opacity:.45;cursor:not-allowed}
 .disclaimer{text-align:center;color:#77829e;font-size:10px;margin-top:10px}
 .hidden-input{display:none}
 .attach-menu{
-  display:none;position:absolute;bottom:88px;left:18px;
-  background:#18213b;border:1px solid var(--line);border-radius:12px;
-  padding:7px;z-index:5;box-shadow:0 10px 30px #0008
+  display:none;position:absolute;bottom:82px;left:0;background:#18213b;
+  border:1px solid var(--line);border-radius:12px;padding:7px;z-index:15;
+  box-shadow:0 10px 30px #0008;min-width:220px;
 }
-.attach-menu button{
-  display:block;width:100%;text-align:left;padding:11px 15px;
-  border:0;background:transparent;color:white;border-radius:8px;font-size:13px
-}
+.attach-menu button{display:block;width:100%;text-align:left;padding:11px 15px;border:0;background:transparent;color:white;border-radius:8px;font-size:13px}
 .attach-menu button:hover{background:#293456}
 .overlay{
   display:none;position:fixed;inset:0;background:#0009;z-index:30;
-  align-items:center;justify-content:center;padding:18px
+  align-items:center;justify-content:center;padding:18px;
 }
-.modal{
-  width:min(420px,100%);padding:23px;border:1px solid var(--line);
-  border-radius:18px;background:#111a30;box-shadow:0 20px 70px #0009
-}
+.modal{width:min(430px,100%);max-height:90vh;overflow-y:auto;padding:23px;border:1px solid var(--line);border-radius:18px;background:#111a30;box-shadow:0 20px 70px #0009}
 .modal h2{margin:0 0 8px;font-size:20px}
 .modal p{color:var(--muted);font-size:13px;line-height:1.6}
-.modal-actions{display:flex;gap:9px;margin-top:20px}
-.primary,.secondary{
-  flex:1;padding:12px;border-radius:10px;font-weight:bold
+.modal textarea,.modal input,.modal select{
+  width:100%;padding:12px;margin-top:8px;border-radius:10px;
+  background:#080e20;border:1px solid var(--line);color:white;
 }
+.modal label{display:block;margin-top:15px;color:#cbd4ee;font-size:13px}
+.modal-actions{display:flex;gap:9px;margin-top:20px}
+.primary,.secondary{flex:1;padding:12px;border-radius:10px;font-weight:bold}
 .primary{border:0;color:white;background:linear-gradient(120deg,var(--purple),var(--blue))}
 .secondary{border:1px solid var(--line);color:white;background:var(--panel)}
 #toast{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
   background:#202b48;color:white;padding:11px 16px;border-radius:10px;
-  font-size:13px;z-index:100;display:none;max-width:90%;text-align:center
+  font-size:13px;z-index:100;display:none;max-width:90%;text-align:center;
 }
+.live-voice-btn{
+  border:1px solid rgba(66,217,255,.35);
+  background:linear-gradient(120deg,rgba(139,92,246,.25),rgba(66,217,255,.15));
+  color:white;padding:9px 13px;border-radius:11px;font-size:12px;font-weight:bold;
+}
+#liveVoiceModal .modal{text-align:center}
+.voice-orb{
+  width:145px;height:145px;margin:28px auto;border-radius:50%;display:grid;place-items:center;
+  font-size:48px;background:radial-gradient(circle at 35% 30%,#b99aff,#438bff 55%,#151d35);
+  box-shadow:0 0 35px rgba(139,92,246,.45);transition:transform .25s,box-shadow .25s;
+}
+.voice-orb.listening{animation:voicePulse 1.2s infinite alternate}
+.voice-orb.speaking{animation:voicePulse .55s infinite alternate;box-shadow:0 0 55px rgba(66,217,255,.7)}
+@keyframes voicePulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+#liveVoiceStatus{color:var(--cyan);font-size:14px;font-weight:bold}
+#liveVoiceTranscript{color:var(--muted);font-size:13px;line-height:1.6;min-height:45px;margin-top:15px;overflow-wrap:anywhere}
+.live-voice-controls{display:flex;gap:9px;margin-top:22px}
+.live-voice-controls button{flex:1;padding:13px 8px;border-radius:11px;font-weight:bold}
+#tobyVideoStatus{color:var(--cyan);font-size:12px;margin-top:15px}
 @media(max-width:720px){
-  .sidebar{
-    position:fixed;top:0;bottom:0;left:0;
-    transform:translateX(-105%);transition:transform .25s;
-    box-shadow:15px 0 40px #0007
-  }
+  .sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-105%);transition:transform .25s;box-shadow:15px 0 40px #0007}
   .sidebar.open{transform:translateX(0)}
+  .sidebar-backdrop.active{display:block;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9}
   .mobile-menu{display:inline-block}
   .topbar{padding:0 13px}
   .chat-area{padding:15px 12px}
@@ -267,81 +199,8 @@ button{cursor:pointer}
   .suggestions{grid-template-columns:1fr}
   .welcome{padding-top:5vh}
   .message-body{max-width:86%}
+  .live-voice-btn{padding:8px;font-size:11px}
 }
-/* TOBY AI LIVE VOICE */
-.live-voice-btn {
-  border: 1px solid rgba(66,217,255,.35);
-  background: linear-gradient(120deg,rgba(139,92,246,.25),rgba(66,217,255,.15));
-  color: white;
-  padding: 9px 13px;
-  border-radius: 11px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-#liveVoiceModal .modal {
-  text-align: center;
-  max-width: 430px;
-}
-
-.voice-orb {
-  width: 145px;
-  height: 145px;
-  margin: 28px auto;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 48px;
-  background: radial-gradient(circle at 35% 30%,#b99aff,#438bff 55%,#151d35);
-  box-shadow: 0 0 35px rgba(139,92,246,.45);
-  transition: transform .25s, box-shadow .25s;
-}
-
-.voice-orb.listening {
-  animation: voicePulse 1.2s infinite alternate;
-}
-
-.voice-orb.speaking {
-  animation: voicePulse .55s infinite alternate;
-  box-shadow: 0 0 55px rgba(66,217,255,.7);
-}
-
-@keyframes voicePulse {
-  from {transform:scale(1)}
-  to {transform:scale(1.12)}
-}
-
-#liveVoiceStatus {
-  color: var(--cyan);
-  font-size: 14px;
-  font-weight: bold;
-}
-
-#liveVoiceTranscript {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  min-height: 45px;
-  margin-top: 15px;
-  overflow-wrap: anywhere;
-}
-
-.live-voice-controls {
-  display: flex;
-  gap: 9px;
-  margin-top: 22px;
-}
-
-.live-voice-controls button {
-  flex: 1;
-  padding: 13px 8px;
-  border-radius: 11px;
-  font-weight: bold;
-}
-
-@media(max-width:720px) {
-  .live-voice-btn {padding:8px;font-size:11px}
- } 
 </style>
 </head>
 
@@ -359,22 +218,8 @@ button{cursor:pointer}
     <button class="new-chat" onclick="newChat()">＋ New chat</button>
 
     <div class="section-label">RECENT CHATS</div>
-    <input
-  id="chatSearch"
-  type="search"
-  placeholder="🔎 Search your chats..."
-  oninput="searchChats()"
-  style="
-    width:100%;
-    padding:12px;
-    margin-bottom:12px;
-    border-radius:10px;
-    border:1px solid rgba(145,165,255,.2);
-    background:#10162a;
-    color:white;
-    outline:none;
-  "
->
+    <input id="chatSearch" type="search" placeholder="🔎 Search your chats..." oninput="searchChats()">
+
     <div class="recent-list" id="recentChats">
       <div class="typing">Loading conversations...</div>
     </div>
@@ -392,29 +237,21 @@ button{cursor:pointer}
       <div class="avatar" id="accountAvatar">T</div>
       <div class="account-info">
         <strong id="accountName">My account</strong>
-        <small id="accountEmail">Sign in tspamby AI</small>
+        <small id="accountEmail">Sign in to Toby AI</small>
       </div>
       <span>›</span>
     </button>
   </aside>
 
-<div
-  class="sidebar-backdrop"
-  id="sidebarBackdrop"
-  onclick="closeSidebarOnMobile()"
-></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebarOnMobile()"></div>
 
-<main class="main">
-
-  
+  <main class="main">
     <header class="topbar">
       <div class="top-left">
         <button class="icon-btn mobile-menu" onclick="toggleSidebar()">☰</button>
         <h2>Toby AI</h2>
-<span class="status">Online</span>
-<button class="live-voice-btn" onclick="openLiveVoice()">
-  🎙 Live Voice
-</button>
+        <span class="status" id="serverStatus">Checking</span>
+        <button class="live-voice-btn" onclick="openLiveVoice()">🎙 Live Voice</button>
       </div>
       <button class="icon-btn" onclick="newChat()" title="New chat">＋</button>
     </header>
@@ -426,18 +263,10 @@ button{cursor:pointer}
           <h1>Meet <span class="gradient">Toby AI</span></h1>
           <p>Your smart assistant for learning, creating, and exploring ideas.</p>
           <div class="suggestions">
-            <button class="suggestion" onclick="askSuggestion('Explain a difficult school topic in simple steps.')">
-              <span>📚</span><strong>Learn something</strong><br>Explain a school topic simply.
-            </button>
-            <button class="suggestion" onclick="askSuggestion('Help me write a good composition.')">
-              <span>✍️</span><strong>Writing help</strong><br>Improve my writing skills.
-            </button>
-            <button class="suggestion" onclick="askSuggestion('Give me a fun quiz and test what I know.')">
-              <span>🧠</span><strong>Take a quiz</strong><br>Test what I understand.
-            </button>
-            <button class="suggestion" onclick="askSuggestion('Give me creative ideas for a project.')">
-              <span>💡</span><strong>Get ideas</strong><br>Explore something creative.
-            </button>
+            <button class="suggestion" onclick="askSuggestion('Explain a difficult school topic in simple steps.')"><span>📚</span><strong>Learn something</strong><br>Explain a school topic simply.</button>
+            <button class="suggestion" onclick="askSuggestion('Help me write a good composition.')"><span>✍️</span><strong>Writing help</strong><br>Improve my writing skills.</button>
+            <button class="suggestion" onclick="askSuggestion('Give me a fun quiz and test what I know.')"><span>🧠</span><strong>Take a quiz</strong><br>Test what I understand.</button>
+            <button class="suggestion" onclick="askSuggestion('Give me creative ideas for a project.')"><span>💡</span><strong>Get ideas</strong><br>Explore something creative.</button>
           </div>
         </div>
         <div id="messages"></div>
@@ -448,36 +277,27 @@ button{cursor:pointer}
       <div class="composer">
         <div class="attachment-preview" id="attachmentPreview"></div>
         <div class="input-box">
-  <button class="tool-btn" onclick="toggleAttachMenu()" title="Attach file">＋</button>
-
-  <textarea id="message" rows="1"
-    placeholder="Message Toby AI..."
-    onkeydown="handleEnter(event)"
-    oninput="resizeInput()"></textarea>
-
-  <button class="tool-btn" onclick="openCamera()" title="Take a photo">📷</button>
-
-  <button class="tool-btn" onclick="listen()" title="Voice input">🎙</button>
-
-  <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
+          <button class="tool-btn" onclick="toggleAttachMenu()" title="Attach file">＋</button>
+          <textarea id="message" rows="1" placeholder="Message Toby AI..." onkeydown="handleEnter(event)" oninput="resizeInput()"></textarea>
+          <button class="tool-btn" onclick="openCamera()" title="Take a photo">📷</button>
+          <button class="tool-btn" onclick="listen()" title="Voice input">🎙</button>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
         </div>
 
-    <div class="attach-menu" id="attachMenu">
-      <button onclick="chooseFile()">📎 Upload a file or image</button>
-      <button onclick="generateImage()">🎨 Generate an image</button>
-    </div>
-    <input class="hidden-input" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" onchange="handleAttachment(event)">
-    <input
-  class="hidden-input"
-  type="file"
-  id="cameraInput"
-  accept="image/*"
-  capture="environment"
-  onchange="handleAttachment(event)"
->
+        <div class="attach-menu" id="attachMenu">
+          <button onclick="chooseFile()">📎 Upload a file or image</button>
+          <button onclick="generateImage()">🎨 Generate an image</button>
+          <button onclick="openStudyMode()">📚 Toby AI Study Mode</button>
+          <button onclick="openTobyVideo()">🎬 AI Video Generator</button>
+        </div>
+
+        <input class="hidden-input" type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" onchange="handleAttachment(event)">
+        <input class="hidden-input" type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleAttachment(event)">
+        <div class="disclaimer">Toby AI can make mistakes. Check important information.</div>
       </div>
     </div>
-</main>
+  </main>
+</div>
 
 <div class="overlay" id="accountModal" onclick="if(event.target===this)closeAccount()">
   <div class="modal">
@@ -496,76 +316,108 @@ button{cursor:pointer}
   <div class="modal">
     <h2>Generate an image</h2>
     <p>Describe the image you want Toby AI to create.</p>
-    <textarea id="imagePrompt" rows="3" placeholder="Describe your image..." style="width:100%;padding:12px;border-radius:10px;background:#080e20;border:1px solid var(--line);color:white;resize:vertical"></textarea>
-  <label for="imageStyle" style="display:block;margin-top:14px;color:#cbd4ee;font-size:13px">
-  Choose image style
-</label>
-
-<select id="imageStyle" style="width:100%;padding:12px;margin-top:8px;border-radius:10px;background:#080e20;border:1px solid var(--line);color:white">
-  <option value="realistic">Realistic</option>
-  <option value="anime">Anime</option>
-  <option value="3d">3D</option>
-  <option value="cartoon">Cartoon</option>
-</select>
+    <textarea id="imagePrompt" rows="3" placeholder="Describe your image..."></textarea>
+    <label for="imageStyle">Choose image style</label>
+    <select id="imageStyle">
+      <option value="realistic">Realistic</option>
+      <option value="anime">Anime</option>
+      <option value="3d">3D</option>
+      <option value="cartoon">Cartoon</option>
+    </select>
     <div class="modal-actions">
-      <button class="primary" onclick="submitImageGeneration()">Generate</button>
+      <button class="primary" id="imageGenerateBtn" onclick="submitImageGeneration()">Generate</button>
       <button class="secondary" onclick="closeImageModal()">Cancel</button>
     </div>
   </div>
 </div>
 
-<div id="toast"></div>
-<!-- TOBY AI LIVE VOICE WINDOW -->
-<div class="overlay" id="liveVoiceModal">
+<div class="overlay" id="liveVoiceModal" onclick="if(event.target===this)closeLiveVoice()">
   <div class="modal">
     <h2>🎙 Toby AI Live Voice</h2>
     <p>Talk naturally with Toby AI.</p>
-
     <div class="voice-orb" id="voiceOrb">✦</div>
-
     <div id="liveVoiceStatus">Ready to talk</div>
-
-    <div id="liveVoiceTranscript">
-      Press Start and say something.
-    </div>
-
+    <div id="liveVoiceTranscript">Press Start and say something.</div>
     <div class="live-voice-controls">
-      <button class="primary" id="liveStartBtn" onclick="startLiveVoice()">
-        ▶ Start
-      </button>
-      <button class="secondary" onclick="stopLiveVoice()">
-        ■ Stop
-      </button>
+      <button class="primary" id="liveStartBtn" onclick="startLiveVoice()">▶ Start</button>
+      <button class="secondary" onclick="stopLiveVoice()">■ Stop</button>
     </div>
-
-    <button class="secondary"
-      style="width:100%;margin-top:10px"
-      onclick="closeLiveVoice()">
-      Close
-    </button>
+    <button class="secondary" style="width:100%;margin-top:10px" onclick="closeLiveVoice()">Close</button>
   </div>
 </div>
+
+<div class="overlay" id="studyModal" onclick="if(event.target===this)closeStudyMode()">
+  <div class="modal">
+    <h2>📚 Toby AI Study Mode</h2>
+    <p>Learn, practise and test your knowledge.</p>
+    <label for="studySubject">Choose a subject</label>
+    <select id="studySubject">
+      <option>Mathematics</option><option>English</option><option>Science</option>
+      <option>Geography</option><option>History</option><option>French</option><option>Other</option>
+    </select>
+    <label for="studyTopic">What topic do you want to study?</label>
+    <input id="studyTopic" placeholder="Enter your topic">
+    <label for="studyMode">Choose a learning activity</label>
+    <select id="studyMode">
+      <option value="explain">Explain the topic step by step</option>
+      <option value="quiz">Give me a quiz and mark my answers</option>
+      <option value="notes">Create simple study notes</option>
+      <option value="flashcards">Create revision flashcards</option>
+      <option value="test">Give me a practice test</option>
+    </select>
+    <div class="modal-actions">
+      <button class="primary" onclick="startStudyMode()">Start studying</button>
+      <button class="secondary" onclick="closeStudyMode()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="tobyVideoModal" onclick="if(event.target===this)closeTobyVideo()">
+  <div class="modal">
+    <h2>🎬 Toby AI Video Generator</h2>
+    <p>The video-generator interface is ready. Video creation is not connected yet.</p>
+    <label for="tobyVideoPrompt">Describe your video</label>
+    <textarea id="tobyVideoPrompt" rows="4" placeholder="Describe your video idea..."></textarea>
+    <label for="tobyVideoStyle">Choose video style</label>
+    <select id="tobyVideoStyle">
+      <option value="realistic">Realistic</option><option value="cinematic">Cinematic</option>
+      <option value="animation">Animation</option><option value="cartoon">Cartoon</option>
+    </select>
+    <label for="tobyVideoDuration">Video duration</label>
+    <select id="tobyVideoDuration"><option value="5">5 seconds</option><option value="8">8 seconds</option></select>
+    <div id="tobyVideoStatus">Coming soon — video backend connection required.</div>
+    <div class="modal-actions">
+      <button class="primary" onclick="submitTobyVideo()">Save idea</button>
+      <button class="secondary" onclick="closeTobyVideo()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
 "use strict";
 
-let allConversations = [];
+const CLERK_PUBLISHABLE_KEY = "pk_test_YWR2YW5jZWQtZmlsbHktOTcxOC5jbGVyay5hY2NvdW50cy5kZXYk";
 
-/* Toby AI frontend configuration */
-const CLERK_PUBLISHABLE_KEY =
-  "pk_test_YWR2YW5jZWQtZmlsbHktOTcxOC5jbGVyay5hY2NvdW50cy5kZXYk";
+const $ = id => document.getElementById(id);
 
 let clerk = null;
 let messages = [];
 let conversationId = null;
 let selectedAttachment = null;
+let allConversations = [];
 let isSending = false;
 let recognition = null;
-
-const $ = id => document.getElementById(id);
+let currentUtterance = null;
+let liveRecognition = null;
+let liveVoiceActive = false;
+let liveVoiceBusy = false;
+let liveVoiceSession = 0;
 
 function toast(message) {
   const el = $("toast");
-  el.textContent = message;
+  el.textContent = String(message);
   el.style.display = "block";
   clearTimeout(window.toastTimer);
   window.toastTimer = setTimeout(() => el.style.display = "none", 3500);
@@ -583,22 +435,13 @@ async function api(url, options = {}) {
 
   const type = response.headers.get("content-type") || "";
   if (!type.includes("application/json")) {
-    const text = await response.text();
-    if (text.trim().startsWith("<")) {
-      throw new Error("The server returned a webpage instead of JSON. Please check that the backend route is deployed.");
-    }
-    throw new Error("The server returned an unexpected response.");
+    await response.text();
+    throw new Error("The server returned an unexpected response. Check that the backend is deployed.");
   }
 
   const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || "Request failed. Please try again.");
-  }
+  if (!response.ok) throw new Error(data.error || data.message || "Request failed. Please try again.");
   return data;
-}
-
-function escapeText(value) {
-  return String(value ?? "");
 }
 
 function hideWelcome() {
@@ -608,6 +451,10 @@ function hideWelcome() {
 function showWelcome() {
   $("welcome").style.display = "block";
   $("messages").replaceChildren();
+}
+
+function scrollToBottom() {
+  $("chat").scrollTop = $("chat").scrollHeight;
 }
 
 function addMessage(role, content, options = {}) {
@@ -629,13 +476,12 @@ function addMessage(role, content, options = {}) {
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = escapeText(content);
+  bubble.textContent = String(content ?? "");
 
   if (options.imageUrl) {
     const image = document.createElement("img");
     image.src = options.imageUrl;
-    image.alt = "Generated image";
-    bubble.appendChild(document.createElement("br"));
+    image.alt = "Image";
     bubble.appendChild(image);
   }
 
@@ -645,9 +491,9 @@ function addMessage(role, content, options = {}) {
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
-    const speak = document.createElement("button");
-    speak.textContent = "🔊 Read aloud";
-    speak.onclick = () => speakText(content);
+    const read = document.createElement("button");
+    read.textContent = "🔊 Read aloud";
+    read.onclick = () => speakText(content);
 
     const copy = document.createElement("button");
     copy.textContent = "Copy";
@@ -660,262 +506,45 @@ function addMessage(role, content, options = {}) {
       }
     };
 
-    const play = document.createElement("button");
-play.textContent = "▶ Play";
-play.onclick = () => speakText(content);
+    actions.append(read, copy);
 
-const pause = document.createElement("button");
-pause.textContent = "⏸ Pause";
-pause.onclick = () => window.speechSynthesis.pause();
+    if (options.imageUrl) {
+      const download = document.createElement("button");
+      download.textContent = "⬇ Download";
+      download.onclick = () => {
+        const link = document.createElement("a");
+        link.href = options.imageUrl;
+        link.download = "toby-ai-image.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      };
+      actions.appendChild(download);
+    }
 
-const resume = document.createElement("button");
-resume.textContent = "▶ Resume";
-resume.onclick = () => window.speechSynthesis.resume();
-
-actions.append(play, pause, resume, copy);
-
-if (options.imageUrl) {
-  const download = document.createElement("button");
-  download.textContent = "⬇ Download";
-
-  download.onclick = () => {
-    const link = document.createElement("a");
-    link.href = options.imageUrl;
-
-    const mime = options.imageUrl.match(/^data:(image\/[^;]+)/)?.[1] || "image/png";
-    const extension = mime === "image/jpeg" ? "jpg" : mime.split("/")[1] || "png";
-
-    link.download = "toby-ai-image." + extension;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
-
-  actions.appendChild(download);
-  }
     body.appendChild(actions);
   }
 
   wrapper.append(avatar, body);
   $("messages").appendChild(wrapper);
-  $("chat").scrollTop = $("chat").scrollHeight;
+  scrollToBottom();
+  return wrapper;
 }
 
 function showTyping() {
+  removeTyping();
   const el = document.createElement("div");
   el.className = "typing";
   el.id = "typingIndicator";
   el.textContent = "Toby AI is thinking...";
   $("messages").appendChild(el);
-  $("chat").scrollTop = $("chat").scrollHeight;
+  scrollToBottom();
 }
 
 function removeTyping() {
   const el = $("typingIndicator");
   if (el) el.remove();
 }
-
-
- 
-async function sendMessage() {
-  if (isSending) return;
-
-  const input = $("message");
-  const text = input.value.trim();
-
-  if (!text && !selectedAttachment) {
-    toast("Type a message or attach a file first.");
-    return;
-  }
-
-  if (!clerk || !clerk.user) {
-    toast("Please sign in before sending a message.");
-    openAccount();
-    return;
-  }
-
-  // Recognize image requests.
-  const imagePatterns = [
-    /^(please\s+)?(draw|paint|illustrate|sketch|render|visualize)\b/i,
-    /^(can|could|would)\s+you\s+(please\s+)?(draw|paint|illustrate|sketch|render|create|generate|make)\b/i,
-    /^(please\s+)?(generate|create|make|design)\b.*\b(image|picture|photo|illustration|artwork|wallpaper|logo|poster|portrait|drawing|graphic|map|diagram|chart|graph)\b/i,
-    /^(please\s+)?(generate|create|make|design)\b.*\b(of|showing)\b/i,
-    /^(show|give)\s+me\s+(an?\s+)?(image|picture|photo|drawing|map|diagram)\b/i,
-    /\bI want you to (draw|paint|illustrate|sketch|render|create|generate)\b/i
-  ];
-
-  const isImageRequest =
-    !selectedAttachment &&
-    imagePatterns.some(pattern => pattern.test(text));
-
-  isSending = true;
-  $("sendBtn").disabled = true;
-
-  const attachmentToSend = selectedAttachment;
-
-  try {
-    // IMAGE GENERATION
-    if (isImageRequest) {
-      const styleMatch = text.match(
-        /\b(anime|3d|cartoon|realistic|photorealistic)\b/i
-      );
-
-      const style = styleMatch
-        ? styleMatch[0].toLowerCase()
-        : "realistic";
-
-      const styleInstructions = {
-        realistic: "Photorealistic style with natural lighting and lifelike details.",
-        photorealistic: "Highly photorealistic style with lifelike details.",
-        anime: "Japanese anime illustration style.",
-        "3d": "High-quality three-dimensional rendered style.",
-        cartoon: "Colorful cartoon illustration style."
-      };
-
-      const finalPrompt =
-        "Create an image based on this exact user request: " + text +
-        "\n\nInstructions:" +
-        "\n- Understand the complete subject requested." +
-        "\n- Include the important objects and details." +
-        "\n- Make the image clear and detailed." +
-        "\n- Use an appropriate composition." +
-        "\n- For educational diagrams, use a clean educational illustration." +
-        "\n- For maps, aim to represent the requested geography." +
-        "\n- Do not invent labels, names, or geographical facts." +
-        "\n\nImage style: " + styleInstructions[style];
-
-      addMessage("user", text);
-      input.value = "";
-      resizeInput();
-      showTyping();
-
-      try {
-        const data = await api("/generate-image", {
-          method: "POST",
-          body: JSON.stringify({ prompt: finalPrompt })
-        });
-
-        removeTyping();
-
-        const raw =
-          data.image ||
-          data.imageBase64 ||
-          data.imageData ||
-          data.data;
-
-        if (!raw) {
-          throw new Error("The server did not return image data.");
-        }
-
-        const mimeType = data.mimeType || "image/png";
-
-        const imageUrl = String(raw).startsWith("data:")
-          ? raw
-          : "data:" + mimeType + ";base64," + raw;
-
-        addMessage(
-          "assistant",
-          "Your image is ready!",
-          { imageUrl }
-        );
-
-      } catch (error) {
-        removeTyping();
-        addMessage(
-          "assistant",
-          "Image generation failed: " + error.message
-        );
-      }
-
-      return;
-    }
-
-    // NORMAL CHAT
-    const userText = text || (
-      attachmentToSend
-        ? "Please read this attachment: " + attachmentToSend.name
-        : ""
-    );
-
-    const attachmentImageUrl =
-      attachmentToSend &&
-      attachmentToSend.mimeType.startsWith("image/")
-        ? "data:" + attachmentToSend.mimeType +
-          ";base64," + attachmentToSend.data
-        : null;
-
-    messages.push({
-      role: "user",
-      content: userText
-    });
-
-    addMessage("user", userText, {
-      imageUrl: attachmentImageUrl
-    });
-
-    input.value = "";
-    resizeInput();
-
-    selectedAttachment = null;
-    $("attachmentPreview").style.display = "none";
-
-    showTyping();
-
-    const data = await api("/chat", {
-      method: "POST",
-      body: JSON.stringify({
-        messages: messages,
-        conversationId: conversationId,
-        attachment: attachmentToSend
-      })
-    });
-
-    removeTyping();
-
-    const reply =
-      data.reply ||
-      data.response ||
-      data.message ||
-      data.text ||
-      "I received your message, but no reply text was returned.";
-
-    if (data.conversationId) {
-      conversationId = data.conversationId;
-    }
-
-    messages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    addMessage("assistant", reply);
-
-    await Promise.allSettled([
-      loadUsage(),
-      loadConversations()
-    ]);
-
-  } catch (error) {
-    removeTyping();
-
-    if (messages.length && messages[messages.length - 1].role === "user") {
-      messages.pop();
-    }
-
-    addMessage(
-      "assistant",
-      "Sorry, I couldn't complete that request. " + error.message
-    );
-
-  } finally {
-    isSending = false;
-    $("sendBtn").disabled = false;
-    input.focus();
-  }
-}
-
-  
-
 
 function handleEnter(event) {
   if (event.key === "Enter" && !event.shiftKey) {
@@ -940,15 +569,148 @@ function newChat() {
   messages = [];
   selectedAttachment = null;
   $("message").value = "";
-  $("attachmentPreview").style.display = "none";
+  clearAttachmentPreview();
   showWelcome();
+  searchChats();
   closeSidebarOnMobile();
   $("message").focus();
 }
 
+function isSignedIn() {
+  return Boolean(clerk && clerk.user);
+}
+
+async function sendMessage() {
+  if (isSending) return;
+
+  const input = $("message");
+  const text = input.value.trim();
+  const attachment = selectedAttachment;
+
+  if (!text && !attachment) {
+    toast("Type a message or attach a file first.");
+    return;
+  }
+
+  if (!isSignedIn()) {
+    toast("Please sign in before sending a message.");
+    openAccount();
+    return;
+  }
+
+  const imagePatterns = [
+    /^(please\s+)?(draw|paint|illustrate|sketch|render|visualize)\b/i,
+    /^(can|could|would)\s+you\s+(please\s+)?(draw|paint|illustrate|sketch|render|create|generate|make)\b/i,
+    /^(please\s+)?(generate|create|make|design)\b.*\b(image|picture|photo|illustration|artwork|wallpaper|logo|poster|portrait|drawing|graphic)\b/i,
+    /^(please\s+)?(generate|create|make|design)\b.*\b(of|showing)\b/i,
+    /^(show|give)\s+me\s+(an?\s+)?(image|picture|photo|drawing)\b/i
+  ];
+
+  const imageRequest = !attachment && imagePatterns.some(pattern => pattern.test(text));
+
+  isSending = true;
+  $("sendBtn").disabled = true;
+
+  let userBubble = null;
+  let userMessageAdded = false;
+
+  try {
+    if (imageRequest) {
+      userBubble = addMessage("user", text);
+      input.value = "";
+      resizeInput();
+      showTyping();
+
+      const styleMatch = text.match(/\b(anime|3d|cartoon|realistic|photorealistic)\b/i);
+      const style = styleMatch ? styleMatch[0].toLowerCase() : "realistic";
+      const styleText = {
+        realistic:"Photorealistic style with natural lighting and lifelike details.",
+        photorealistic:"Highly photorealistic style with lifelike details.",
+        anime:"Japanese anime illustration style.",
+        "3d":"High-quality three-dimensional rendered style.",
+        cartoon:"Colorful cartoon illustration style."
+      };
+
+      const prompt = "Create an image based on this user request: " + text +
+        "\nMake it clear, detailed and well composed.\nStyle: " + styleText[style];
+
+      const data = await api("/generate-image", {
+        method:"POST",
+        body:JSON.stringify({prompt})
+      });
+
+      removeTyping();
+      const raw = data.image || data.imageBase64 || data.imageData || data.data;
+      if (!raw) throw new Error("The server did not return image data.");
+
+      const imageUrl = String(raw).startsWith("data:")
+        ? raw
+        : "data:" + (data.mimeType || "image/png") + ";base64," + raw;
+
+      addMessage("assistant", "Your image is ready!", {imageUrl});
+      await loadUsage();
+      return;
+    }
+
+    const userText = text || "Please read this attachment: " + attachment.name;
+    const attachmentImageUrl = attachment && attachment.mimeType.startsWith("image/")
+      ? "data:" + attachment.mimeType + ";base64," + attachment.data
+      : null;
+
+    messages.push({role:"user",content:userText});
+    userMessageAdded = true;
+    userBubble = addMessage("user", userText, {imageUrl:attachmentImageUrl});
+
+    input.value = "";
+    resizeInput();
+    selectedAttachment = null;
+    clearAttachmentPreview();
+    showTyping();
+
+    const data = await api("/chat", {
+      method:"POST",
+      body:JSON.stringify({
+        messages,
+        conversationId,
+        attachment
+      })
+    });
+
+    removeTyping();
+
+    const reply = data.reply || data.response || data.message || data.text ||
+      "I received your message, but no reply text was returned.";
+
+    if (data.conversationId) conversationId = data.conversationId;
+
+    messages.push({role:"assistant",content:reply});
+    addMessage("assistant", reply);
+
+    await Promise.allSettled([loadUsage(),loadConversations()]);
+
+  } catch (error) {
+    removeTyping();
+
+    if (userMessageAdded) {
+      messages.pop();
+      if (userBubble) userBubble.remove();
+    }
+
+    addMessage("assistant", "Sorry, I couldn't complete that request. " + error.message);
+
+  } finally {
+    isSending = false;
+    $("sendBtn").disabled = false;
+  }
+}
+
+function clearAttachmentPreview() {
+  $("attachmentPreview").replaceChildren();
+  $("attachmentPreview").style.display = "none";
+}
 
 async function loadConversations() {
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     allConversations = [];
     $("recentChats").textContent = "Sign in to see your chats.";
     return;
@@ -956,14 +718,9 @@ async function loadConversations() {
 
   try {
     const data = await api("/conversations");
-
-    allConversations = Array.isArray(data)
-      ? data
-      : (data.conversations || data.items || []);
-
+    allConversations = Array.isArray(data) ? data : (data.conversations || data.items || []);
     searchChats();
-
-  } catch (error) {
+  } catch {
     $("recentChats").textContent = "Couldn't load chats.";
   }
 }
@@ -971,42 +728,32 @@ async function loadConversations() {
 function searchChats() {
   const query = $("chatSearch").value.trim().toLowerCase();
   const list = $("recentChats");
-
   list.replaceChildren();
 
-  const filtered = allConversations.filter(item => {
-    const title = item.title || "New conversation";
-    return title.toLowerCase().includes(query);
-  });
+  const filtered = allConversations.filter(item =>
+    String(item.title || "New conversation").toLowerCase().includes(query)
+  );
 
   if (!filtered.length) {
-    list.textContent = query
-      ? "No matching conversations found."
-      : "No conversations yet.";
+    list.textContent = query ? "No matching conversations found." : "No conversations yet.";
     return;
   }
 
   filtered.forEach(item => {
     const button = document.createElement("button");
-
     button.className = "recent-item" +
       (String(item.id) === String(conversationId) ? " active" : "");
-
     button.textContent = item.title || "New conversation";
     button.title = button.textContent;
-
     button.onclick = () => openConversation(item.id);
-
     list.appendChild(button);
   });
 }
 
-
 async function openConversation(id) {
   try {
     const data = await api("/history?conversationId=" + encodeURIComponent(id));
-    const history = Array.isArray(data) ? data :
-      (data.messages || data.history || []);
+    const history = Array.isArray(data) ? data : (data.messages || data.history || []);
 
     conversationId = id;
     messages = [];
@@ -1017,7 +764,7 @@ async function openConversation(id) {
       const role = item.role === "user" ? "user" : "assistant";
       const content = item.content || item.message || "";
       messages.push({role,content});
-      addMessage(role, content);
+      addMessage(role,content);
     });
 
     await loadConversations();
@@ -1028,7 +775,7 @@ async function openConversation(id) {
 }
 
 async function loadUsage() {
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     $("usageText").textContent = "Sign in";
     $("usageBar").style.width = "0%";
     return;
@@ -1038,11 +785,10 @@ async function loadUsage() {
     const data = await api("/usage");
     const used = Number(data.used ?? data.messageCount ?? 0);
     const limit = Number(data.limit ?? 30);
-    const remaining = Number(data.remaining ?? Math.max(0, limit - used));
+    const remaining = Number(data.remaining ?? Math.max(0,limit-used));
 
     $("usageText").textContent = used + " / " + limit;
-    $("usageBar").style.width =
-      Math.min(100, limit > 0 ? (used / limit) * 100 : 0) + "%";
+    $("usageBar").style.width = Math.min(100,limit > 0 ? used / limit * 100 : 0) + "%";
     $("usageBar").title = remaining + " messages remaining";
   } catch {
     $("usageText").textContent = "Unavailable";
@@ -1050,14 +796,8 @@ async function loadUsage() {
 }
 
 function toggleSidebar() {
-  const sidebar = $("sidebar");
-  const backdrop = $("sidebarBackdrop");
-
-  sidebar.classList.toggle("open");
-  backdrop.classList.toggle(
-    "active",
-    sidebar.classList.contains("open")
-  );
+  $("sidebar").classList.toggle("open");
+  $("sidebarBackdrop").classList.toggle("active",$("sidebar").classList.contains("open"));
 }
 
 function closeSidebarOnMobile() {
@@ -1065,28 +805,44 @@ function closeSidebarOnMobile() {
     $("sidebar").classList.remove("open");
     $("sidebarBackdrop").classList.remove("active");
   }
-  }
+}
 
 function toggleAttachMenu() {
   const menu = $("attachMenu");
   menu.style.display = menu.style.display === "block" ? "none" : "block";
 }
+
+document.addEventListener("click",event => {
+  if (!$("attachMenu").contains(event.target) &&
+      !event.target.closest(".tool-btn")) {
+    $("attachMenu").style.display = "none";
+  }
+});
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape") {
+    document.querySelectorAll(".overlay").forEach(el => el.style.display = "none");
+    $("attachMenu").style.display = "none";
+    closeSidebarOnMobile();
+    stopLiveVoice();
+  }
+});
+
 function chooseFile() {
   $("attachMenu").style.display = "none";
   $("fileInput").click();
 }
+
 function openCamera() {
   $("attachMenu").style.display = "none";
   $("cameraInput").click();
-  }
+}
+
 function handleAttachment(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
 
-  const allowed = [
-    "image/jpeg","image/png","image/webp",
-    "application/pdf","text/plain"
-  ];
+  const allowed = ["image/jpeg","image/png","image/webp","application/pdf","text/plain"];
 
   if (!allowed.includes(file.type)) {
     toast("Please choose a JPG, PNG, WEBP, PDF, or TXT file.");
@@ -1094,46 +850,60 @@ function handleAttachment(event) {
     return;
   }
 
-  if (file.size > 7 * 1024 * 1024) {
-    toast("This file is too large. Maximum size is 7 MB.");
+  if (file.size > 5 * 1024 * 1024) {
+    toast("This file is too large. Maximum size is 5 MB.");
     event.target.value = "";
     return;
   }
 
   const reader = new FileReader();
+
   reader.onload = () => {
-    const base64 = String(reader.result).split(",")[1];
-    selectedAttachment = {
-      name:file.name,
-      mimeType:file.type,
-      data:base64
-    };
+    const result = String(reader.result);
+    const base64 = result.split(",")[1];
+
+    if (!base64) {
+      toast("Couldn't read that file.");
+      return;
+    }
+
+    selectedAttachment = {name:file.name,mimeType:file.type,data:base64};
 
     const preview = $("attachmentPreview");
-preview.replaceChildren();
+    preview.replaceChildren();
 
-if (file.type.startsWith("image/")) {
-  const image = document.createElement("img");
-  image.src = reader.result;
-  image.alt = "Selected image preview";
-  preview.appendChild(image);
-}
+    if (file.type.startsWith("image/")) {
+      const image = document.createElement("img");
+      image.src = result;
+      image.alt = "Selected image preview";
+      preview.appendChild(image);
+    }
 
-const label = document.createElement("div");
-label.textContent = "📎 " + file.name + " — ready to send";
-preview.appendChild(label);
+    const label = document.createElement("div");
+    label.textContent = "📎 " + file.name + " — ready to send";
+    preview.appendChild(label);
 
-preview.style.display = "block";
-toast("Attachment added.");
+    const remove = document.createElement("button");
+    remove.className = "secondary";
+    remove.textContent = "Remove";
+    remove.style.marginTop = "8px";
+    remove.onclick = () => {
+      selectedAttachment = null;
+      clearAttachmentPreview();
+    };
+    preview.appendChild(remove);
+
+    preview.style.display = "block";
+    toast("Attachment added.");
   };
+
   reader.onerror = () => toast("Couldn't read that file.");
   reader.readAsDataURL(file);
   event.target.value = "";
 }
 
 function listen() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
     toast("Voice input is not supported in this browser.");
@@ -1154,12 +924,16 @@ function listen() {
     $("message").value += ($("message").value ? " " : "") + spoken;
     resizeInput();
   };
-  recognition.onerror = () => toast("Voice input couldn't start. Please try again.");
-  recognition.start();
-  toast("Listening...");
-}
 
-let currentUtterance = null;
+  recognition.onerror = () => toast("Voice input couldn't start. Please try again.");
+
+  try {
+    recognition.start();
+    toast("Listening...");
+  } catch {
+    toast("Couldn't start voice input. Please try again.");
+  }
+}
 
 function speakText(text) {
   if (!("speechSynthesis" in window)) {
@@ -1168,19 +942,16 @@ function speakText(text) {
   }
 
   window.speechSynthesis.cancel();
-
   currentUtterance = new SpeechSynthesisUtterance(String(text));
   currentUtterance.lang = "en-US";
   currentUtterance.rate = 1;
-
   window.speechSynthesis.speak(currentUtterance);
 }
 
-  
 function generateImage() {
   $("attachMenu").style.display = "none";
 
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     toast("Please sign in first.");
     openAccount();
     return;
@@ -1203,45 +974,84 @@ async function submitImageGeneration() {
     return;
   }
 
+  if (!isSignedIn()) {
+    toast("Please sign in first.");
+    return;
+  }
+
   const styleInstructions = {
-    realistic: "Photorealistic style, realistic lighting, natural textures and lifelike details.",
-    anime: "Japanese anime illustration style, expressive line art and vibrant colors.",
-    "3d": "High-quality 3D rendered style, dimensional lighting and detailed materials.",
-    cartoon: "Colorful cartoon illustration style, clean outlines and playful shapes."
+    realistic:"Photorealistic style with realistic lighting and natural textures.",
+    anime:"Japanese anime illustration style.",
+    "3d":"High-quality 3D rendered style.",
+    cartoon:"Colorful cartoon illustration style."
   };
 
   const finalPrompt = prompt + "\n\nImage style: " + styleInstructions[style];
 
+  $("imageGenerateBtn").disabled = true;
   closeImageModal();
-  addMessage("user", "Generate a " + style + " image: " + prompt);
+  addMessage("user","Generate a " + style + " image: " + prompt);
   showTyping();
 
   try {
     const data = await api("/generate-image", {
-      method: "POST",
-      body: JSON.stringify({ prompt: finalPrompt })
+      method:"POST",
+      body:JSON.stringify({prompt:finalPrompt})
     });
-
-    removeTyping();
 
     const raw = data.image || data.imageBase64 || data.imageData || data.data;
     if (!raw) throw new Error("The server did not return image data.");
 
-    const mimeType = data.mimeType || "image/png";
     const imageUrl = String(raw).startsWith("data:")
       ? raw
-      : "data:" + mimeType + ";base64," + raw;
+      : "data:" + (data.mimeType || "image/png") + ";base64," + raw;
 
-    addMessage("assistant", "Your " + style + " image is ready.", { imageUrl });
+    addMessage("assistant","Your " + style + " image is ready.",{imageUrl});
     $("imagePrompt").value = "";
+    await loadUsage();
   } catch (error) {
+    addMessage("assistant","Image generation wasn't successful: " + error.message);
+  } finally {
     removeTyping();
-    addMessage("assistant", "Image generation wasn't successful: " + error.message);
+    $("imageGenerateBtn").disabled = false;
   }
+}
+
+function openAccount() {
+  $("accountModal").style.display = "flex";
+}
+
+function closeAccount() {
+  $("accountModal").style.display = "none";
+}
+
+function setAccountButtons(signedIn) {
+  const actions = $("accountActions");
+  actions.replaceChildren();
+
+  if (signedIn) {
+    const signOutButton = document.createElement("button");
+    signOutButton.className = "primary";
+    signOutButton.textContent = "Sign out";
+    signOutButton.onclick = logOut;
+    actions.appendChild(signOutButton);
+  } else {
+    const signInButton = document.createElement("button");
+    signInButton.className = "primary";
+    signInButton.textContent = "Sign in";
+    signInButton.onclick = signIn;
+
+    const signUpButton = document.createElement("button");
+    signUpButton.className = "secondary";
+    signUpButton.textContent = "Create account";
+    signUpButton.onclick = signUp;
+
+    actions.append(signInButton,signUpButton);
   }
+}
 
 async function refreshAccount() {
-  if (clerk && clerk.user) {
+  if (isSignedIn()) {
     const user = clerk.user;
     const email = user.primaryEmailAddress?.emailAddress || "Signed in";
     const name = user.fullName || user.firstName || "Toby AI user";
@@ -1250,34 +1060,20 @@ async function refreshAccount() {
     $("accountEmail").textContent = email;
     $("accountAvatar").textContent = (name[0] || "T").toUpperCase();
     $("accountStatus").textContent = "You are signed in as " + email + ".";
-    $("accountActions").innerHTML =
-      '<button class="primary" onclick="logOut()">Sign out</button>';
+    setAccountButtons(true);
 
-    await Promise.allSettled([loadUsage(), loadConversations()]);
+    await Promise.allSettled([loadUsage(),loadConversations()]);
   } else {
     $("accountName").textContent = "My account";
     $("accountEmail").textContent = "Sign in to Toby AI";
     $("accountAvatar").textContent = "T";
-    $("accountStatus").textContent =
-      "Sign in to save your conversations and access your account.";
-    $("accountActions").innerHTML =
-      '<button class="primary" onclick="signIn()">Sign in</button>' +
-      '<button class="secondary" onclick="signUp()">Create account</button>';
-
+    $("accountStatus").textContent = "Sign in to save your conversations and access your account.";
+    setAccountButtons(false);
+    allConversations = [];
     $("recentChats").textContent = "Sign in to see your chats.";
     $("usageText").textContent = "Sign in";
     $("usageBar").style.width = "0%";
   }
-}
-
-
-
-function openAccount() {
-  $("accountModal").style.display = "flex";
-}
-
-function closeAccount() {
-  $("accountModal").style.display = "none";
 }
 
 function signIn() {
@@ -1307,158 +1103,102 @@ function signUp() {
 }
 
 async function logOut() {
-  if (!clerk) {
-    toast("Account service is unavailable.");
-    return;
-  }
+  if (!clerk) return;
 
   try {
     await clerk.signOut();
     closeAccount();
     await refreshAccount();
+    newChat();
     toast("You have signed out.");
   } catch (error) {
     toast("Sign out failed: " + error.message);
   }
 }
 
+function loadScript(src,attributes = {}) {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement("script");
+    Object.entries(attributes).forEach(([key,value]) => script.setAttribute(key,value));
+    script.src = src;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Failed to load account service."));
+    document.head.appendChild(script);
+  });
+}
+
 async function startClerk() {
-  const status = $("accountEmail");
-  status.textContent = "Connecting to Clerk...";
+  $("accountEmail").textContent = "Connecting to Clerk...";
 
   try {
     const encoded = CLERK_PUBLISHABLE_KEY.split("_")[2];
-
-    if (!encoded) {
-      throw new Error("Invalid Clerk publishable key.");
-    }
+    if (!encoded) throw new Error("Invalid Clerk publishable key.");
 
     const domain = atob(encoded).split("$")[0];
+    if (!domain) throw new Error("Clerk domain is missing.");
 
-    if (!domain) {
-      throw new Error("Clerk domain is missing.");
-    }
-
-    // Load a script only if it is not already available.
-    function loadScript(src, attributes = {}) {
-      return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-
-        Object.entries(attributes).forEach(([key, value]) => {
-          script.setAttribute(key, value);
-        });
-
-        script.src = src;
-        script.async = true;
-        script.crossOrigin = "anonymous";
-
-        script.onload = resolve;
-        script.onerror = () =>
-          reject(new Error("Failed to load: " + src));
-
-        document.head.appendChild(script);
-      });
-    }
-
-    // STEP 1: Load Clerk UI bundle first.
-    status.textContent = "Loading Clerk UI...";
+    $("accountEmail").textContent = "Loading account service...";
 
     if (!window.__internal_ClerkUICtor) {
-      await loadScript(
-        "https://" + domain +
-        "/npm/@clerk/ui@1/dist/ui.browser.js"
-      );
+      await loadScript("https://" + domain + "/npm/@clerk/ui@1/dist/ui.browser.js");
     }
 
-    if (!window.__internal_ClerkUICtor) {
-      throw new Error("Clerk UI component did not load.");
-    }
-
-    // STEP 2: Load Clerk JavaScript.
-    status.textContent = "Loading Clerk...";
+    if (!window.__internal_ClerkUICtor) throw new Error("Clerk UI component did not load.");
 
     if (!window.Clerk) {
       await loadScript(
-        "https://" + domain +
-        "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        {
-          "data-clerk-publishable-key": CLERK_PUBLISHABLE_KEY
-        }
+        "https://" + domain + "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
+        {"data-clerk-publishable-key":CLERK_PUBLISHABLE_KEY}
       );
     }
 
-    if (!window.Clerk) {
-      throw new Error("Clerk JavaScript did not load.");
-    }
+    if (!window.Clerk) throw new Error("Clerk JavaScript did not load.");
 
-    // STEP 3: Initialize Clerk WITH its UI component.
     clerk = window.Clerk;
+    await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
 
-    status.textContent = "Connecting your account...";
-
-    await clerk.load({
-      ui: {
-        ClerkUI: window.__internal_ClerkUICtor
-      }
-    });
-
-    // STEP 4: Listen for account changes.
     clerk.addListener(() => {
       refreshAccount();
     });
 
-    // STEP 5: Update Toby AI account.
     await refreshAccount();
-
-    console.log("Toby AI Clerk loaded successfully.");
-
+    console.log("Toby AI Clerk loaded.");
   } catch (error) {
-    console.error("TOBY CLERK ERROR:", error);
-
-    status.textContent = "Account service unavailable";
-
-    toast("Clerk error: " + error.message);
+    console.error("TOBY CLERK ERROR:",error);
+    $("accountEmail").textContent = "Account service unavailable";
+    $("accountStatus").textContent = "The account service could not connect. Please try again later.";
+    toast("Account service error: " + error.message);
   }
 }
-console.log("TOBY AI JAVASCRIPT IS RUNNING");
 
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("TOBY AI PAGE READY");
-});
-
-window.addEventListener("load", async () => {
+async function checkServer() {
   try {
-    await startClerk();
-  } catch (error) {
-    $("accountEmail").textContent = "Account service unavailable";
-    $("recentChats").textContent = "Sign-in service couldn't load.";
-    toast(error.message);
+    const response = await fetch("/health",{credentials:"same-origin"});
+    const data = await response.json();
+
+    if (response.ok && data.status === "ok") {
+      $("serverStatus").textContent = "Online";
+      $("serverStatus").classList.remove("offline");
+    } else {
+      throw new Error("Server unavailable");
+    }
+  } catch {
+    $("serverStatus").textContent = "Unavailable";
+    $("serverStatus").classList.add("offline");
   }
-});
- // =====================================
-// TOBY AI LIVE VOICE CONVERSATION
-// =====================================
-
-let liveRecognition = null;
-let liveVoiceActive = false;
-let liveVoiceBusy = false;
-let liveVoiceSession = 0;
-
-function setLiveVoiceStatus(status, animation = "") {
-  $("liveVoiceStatus").textContent = status;
-  $("voiceOrb").className = "voice-orb " + animation;
 }
 
 function openLiveVoice() {
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     toast("Please sign in first.");
     openAccount();
     return;
   }
 
   $("liveVoiceModal").style.display = "flex";
-  $("liveVoiceTranscript").textContent =
-    "Press Start and say something.";
+  $("liveVoiceTranscript").textContent = "Press Start and say something.";
   setLiveVoiceStatus("Ready to talk");
 }
 
@@ -1467,10 +1207,13 @@ function closeLiveVoice() {
   $("liveVoiceModal").style.display = "none";
 }
 
+function setLiveVoiceStatus(status,animation = "") {
+  $("liveVoiceStatus").textContent = status;
+  $("voiceOrb").className = "voice-orb " + animation;
+}
+
 function startLiveVoice() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
     toast("Live voice is not supported in this browser. Try Chrome.");
@@ -1482,7 +1225,7 @@ function startLiveVoice() {
     return;
   }
 
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     toast("Please sign in first.");
     openAccount();
     return;
@@ -1493,24 +1236,16 @@ function startLiveVoice() {
   liveVoiceActive = true;
   liveVoiceBusy = false;
   liveVoiceSession++;
-
   $("liveStartBtn").disabled = true;
-
-  setLiveVoiceStatus("Listening...", "listening");
-  $("liveVoiceTranscript").textContent =
-    "I'm listening. Speak naturally.";
-
+  setLiveVoiceStatus("Listening...","listening");
+  $("liveVoiceTranscript").textContent = "I'm listening. Speak naturally.";
   startLiveRecognition(liveVoiceSession);
 }
 
 function startLiveRecognition(session) {
-  if (!liveVoiceActive || liveVoiceBusy ||
-      session !== liveVoiceSession) return;
+  if (!liveVoiceActive || liveVoiceBusy || session !== liveVoiceSession) return;
 
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) return;
 
   try {
@@ -1520,7 +1255,6 @@ function startLiveRecognition(session) {
 
     const recognizer = new SpeechRecognition();
     liveRecognition = recognizer;
-
     recognizer.lang = "en-US";
     recognizer.continuous = false;
     recognizer.interimResults = true;
@@ -1530,148 +1264,96 @@ function startLiveRecognition(session) {
 
     recognizer.onresult = event => {
       let interim = "";
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i=event.resultIndex;i<event.results.length;i++) {
         const result = event.results[i];
-
-        if (result.isFinal) {
-          finalText += result[0].transcript + " ";
-        } else {
-          interim += result[0].transcript;
-        }
+        if (result.isFinal) finalText += result[0].transcript + " ";
+        else interim += result[0].transcript;
       }
-
-      $("liveVoiceTranscript").textContent =
-        (finalText + interim).trim() || "Listening...";
+      $("liveVoiceTranscript").textContent = (finalText + interim).trim() || "Listening...";
     };
 
     recognizer.onerror = event => {
       if (!liveVoiceActive || session !== liveVoiceSession) return;
-
-      if (event.error === "not-allowed" ||
-          event.error === "service-not-allowed") {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         toast("Please allow microphone access in your browser.");
         stopLiveVoice();
-        return;
-      }
-
-      if (event.error !== "no-speech" &&
-          event.error !== "aborted") {
+      } else if (event.error !== "no-speech" && event.error !== "aborted") {
         toast("Voice recognition error: " + event.error);
       }
     };
 
     recognizer.onend = () => {
       if (!liveVoiceActive || session !== liveVoiceSession) return;
-
       const spoken = finalText.trim();
 
       if (spoken && !liveVoiceBusy) {
-        handleLiveVoiceMessage(spoken, session);
+        handleLiveVoiceMessage(spoken,session);
       } else if (!liveVoiceBusy) {
-        setTimeout(() => {
-          startLiveRecognition(session);
-        }, 350);
+        setTimeout(() => startLiveRecognition(session),350);
       }
     };
 
     recognizer.start();
-
-  } catch (error) {
+  } catch {
     toast("Couldn't start the microphone. Please try again.");
     stopLiveVoice();
   }
 }
 
-async function handleLiveVoiceMessage(spoken, session) {
+async function handleLiveVoiceMessage(spoken,session) {
   if (!liveVoiceActive || liveVoiceBusy) return;
 
   liveVoiceBusy = true;
-
   $("liveVoiceTranscript").textContent = "You: " + spoken;
   setLiveVoiceStatus("Thinking...");
 
-  if (!clerk || !clerk.user) {
+  if (!isSignedIn()) {
     toast("Please sign in again.");
     stopLiveVoice();
     return;
   }
 
-  messages.push({
-    role: "user",
-    content: spoken
-  });
-
-  addMessage("user", spoken);
+  messages.push({role:"user",content:spoken});
+  addMessage("user",spoken);
   showTyping();
 
   try {
-    const data = await api("/chat", {
-      method: "POST",
-      body: JSON.stringify({
-        messages: messages,
-        conversationId: conversationId,
-        attachment: null
-      })
+    const data = await api("/chat",{
+      method:"POST",
+      body:JSON.stringify({messages,conversationId,attachment:null})
     });
 
     if (!liveVoiceActive || session !== liveVoiceSession) return;
 
-    removeTyping();
-
-    const reply =
-      data.reply ||
-      data.response ||
-      data.message ||
-      data.text ||
+    const reply = data.reply || data.response || data.message || data.text ||
       "I couldn't prepare a reply. Please try again.";
 
-    if (data.conversationId) {
-      conversationId = data.conversationId;
-    }
+    if (data.conversationId) conversationId = data.conversationId;
 
-    messages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    addMessage("assistant", reply);
-
+    messages.push({role:"assistant",content:reply});
+    addMessage("assistant",reply);
     $("liveVoiceTranscript").textContent = "Toby: " + reply;
-    setLiveVoiceStatus("Speaking...", "speaking");
+    setLiveVoiceStatus("Speaking...","speaking");
 
-    await Promise.allSettled([
-      loadUsage(),
-      loadConversations()
-    ]);
-
-    speakLiveReply(reply, session);
-
+    await Promise.allSettled([loadUsage(),loadConversations()]);
+    speakLiveReply(reply,session);
   } catch (error) {
-    removeTyping();
-
     if (liveVoiceActive && session === liveVoiceSession) {
-      addMessage(
-        "assistant",
-        "Sorry, I couldn't answer. " + error.message
-      );
-
-      $("liveVoiceTranscript").textContent =
-        "There was a problem. Please try again.";
-
+      addMessage("assistant","Sorry, I couldn't answer. " + error.message);
+      $("liveVoiceTranscript").textContent = "There was a problem. Please try again.";
       liveVoiceBusy = false;
-      setLiveVoiceStatus("Listening...", "listening");
-
-      setTimeout(() => startLiveRecognition(session), 500);
+      setLiveVoiceStatus("Listening...","listening");
+      setTimeout(() => startLiveRecognition(session),500);
     }
+  } finally {
+    removeTyping();
   }
 }
 
-function speakLiveReply(text, session) {
+function speakLiveReply(text,session) {
   if (!liveVoiceActive || session !== liveVoiceSession) return;
 
   window.speechSynthesis.cancel();
-
   const utterance = new SpeechSynthesisUtterance(String(text));
   utterance.lang = "en-US";
   utterance.rate = 1;
@@ -1679,27 +1361,17 @@ function speakLiveReply(text, session) {
 
   utterance.onend = () => {
     if (!liveVoiceActive || session !== liveVoiceSession) return;
-
     liveVoiceBusy = false;
-    setLiveVoiceStatus("Listening...", "listening");
-
-    $("liveVoiceTranscript").textContent =
-      "Your turn. I'm listening.";
-
-    setTimeout(() => {
-      startLiveRecognition(session);
-    }, 350);
+    setLiveVoiceStatus("Listening...","listening");
+    $("liveVoiceTranscript").textContent = "Your turn. I'm listening.";
+    setTimeout(() => startLiveRecognition(session),350);
   };
 
   utterance.onerror = () => {
     if (!liveVoiceActive || session !== liveVoiceSession) return;
-
     liveVoiceBusy = false;
-    setLiveVoiceStatus("Listening...", "listening");
-
-    setTimeout(() => {
-      startLiveRecognition(session);
-    }, 500);
+    setLiveVoiceStatus("Listening...","listening");
+    setTimeout(() => startLiveRecognition(session),500);
   };
 
   window.speechSynthesis.speak(utterance);
@@ -1715,260 +1387,87 @@ function stopLiveVoice() {
       liveRecognition.onend = null;
       liveRecognition.stop();
     } catch {}
-
     liveRecognition = null;
   }
 
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
   $("liveStartBtn").disabled = false;
   setLiveVoiceStatus("Conversation stopped");
-  $("liveVoiceTranscript").textContent =
-    "Press Start whenever you want to talk again.";
- }
-</script>
-
-<!-- TOBY AI VIDEO GENERATOR -->
-
-<style>
-#tobyVideoModal .modal {
-  max-height: 90vh;
-  overflow-y: auto;
+  $("liveVoiceTranscript").textContent = "Press Start whenever you want to talk again.";
 }
-#tobyVideoModal textarea,
-#tobyVideoModal select {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border-radius: 10px;
-  background: #080e20;
-  border: 1px solid rgba(145,165,255,.2);
-  color: white;
+
+function openStudyMode() {
+  $("attachMenu").style.display = "none";
+  if (!isSignedIn()) {
+    toast("Please sign in first.");
+    openAccount();
+    return;
+  }
+  $("studyModal").style.display = "flex";
 }
-#tobyVideoModal label {
-  display: block;
-  margin-top: 15px;
-  color: #cbd4ee;
-  font-size: 13px;
+
+function closeStudyMode() {
+  $("studyModal").style.display = "none";
 }
-#tobyVideoStatus {
-  color: #42d9ff;
-  font-size: 12px;
-  margin-top: 15px;
-}
-</style>
 
-<div class="overlay" id="tobyVideoModal">
-  <div class="modal">
-    <h2>🎬 Toby AI Video Generator</h2>
-    <p>Create a video from your imagination.</p>
+function startStudyMode() {
+  const subject = $("studySubject").value;
+  const topic = $("studyTopic").value.trim();
+  const mode = $("studyMode").value;
 
-    <label for="tobyVideoPrompt">Describe your video</label>
-    <textarea id="tobyVideoPrompt" rows="4"
-      placeholder="Example: A futuristic city at sunset with flying cars..."></textarea>
-
-    <label for="tobyVideoStyle">Choose video style</label>
-    <select id="tobyVideoStyle">
-      <option value="realistic">Realistic</option>
-      <option value="cinematic">Cinematic</option>
-      <option value="animation">Animation</option>
-      <option value="cartoon">Cartoon</option>
-    </select>
-
-    <label for="tobyVideoDuration">Video duration</label>
-    <select id="tobyVideoDuration">
-      <option value="5">5 seconds</option>
-      <option value="8">8 seconds</option>
-    </select>
-
-    <div class="modal-actions">
-      <button class="primary" onclick="submitTobyVideo()">
-        Generate Video
-      </button>
-      <button class="secondary" onclick="closeTobyVideo()">
-        Cancel
-      </button>
-    </div>
-
-    <div id="tobyVideoStatus">
-      Ready for video generation setup.
-    </div>
-
-    <div id="tobyVideoResult"></div>
-  </div>
-</div>
-
-<script>
-(function () {
-  const attachMenu = document.getElementById("attachMenu");
-
-  if (attachMenu) {
-    const videoButton = document.createElement("button");
-    videoButton.textContent = "🎬 AI Video Generator";
-    videoButton.onclick = () => window.openTobyVideo();
-    attachMenu.appendChild(videoButton);
+  if (!topic) {
+    toast("Please enter a topic first.");
+    return;
   }
 
-  window.openTobyVideo = function () {
-    if (!clerk || !clerk.user) {
-      toast("Please sign in first.");
-      openAccount();
-      return;
-    }
-
-    document.getElementById("attachMenu").style.display = "none";
-    document.getElementById("tobyVideoModal").style.display = "flex";
+  const instructions = {
+    explain:"Explain this topic step by step in simple language.",
+    quiz:"Create a quiz about this topic. Ask one question at a time and mark my answers.",
+    notes:"Create clear, short study notes about this topic.",
+    flashcards:"Create useful revision flashcards with questions and answers.",
+    test:"Create a practice test about this topic and mark my answers."
   };
 
-  window.closeTobyVideo = function () {
-    document.getElementById("tobyVideoModal").style.display = "none";
-  };
+  const prompt = "I am using Toby AI Study Mode. Subject: " + subject +
+    ". Topic: " + topic + ". " + instructions[mode] +
+    " Use language suitable for a Grade 9 student.";
 
-  window.submitTobyVideo = function () {
-    const prompt =
-      document.getElementById("tobyVideoPrompt").value.trim();
-
-    const style =
-      document.getElementById("tobyVideoStyle").value;
-
-    const duration =
-      document.getElementById("tobyVideoDuration").value;
-
-    const status =
-      document.getElementById("tobyVideoStatus");
-
-    if (!prompt) {
-      toast("Please describe your video first.");
-      return;
-    }
-
-    status.textContent =
-      "The video generator interface is ready. Google Veo backend connection is still required.";
-
-    toast("Video generator is ready for backend setup.");
-  };
-})();
-</script>
-
-<!-- END TOBY AI VIDEO GENERATOR -->
- 
-<!-- TOBY AI STUDY MODE -->
-<style>
-#studyModal .modal {
-  max-height: 90vh;
-  overflow-y: auto;
+  closeStudyMode();
+  $("message").value = prompt;
+  sendMessage();
 }
-#studyModal input,
-#studyModal select {
-  width: 100%;
-  padding: 12px;
-  margin-top: 8px;
-  border-radius: 10px;
-  background: #080e20;
-  border: 1px solid rgba(145,165,255,.2);
-  color: white;
+
+function openTobyVideo() {
+  $("attachMenu").style.display = "none";
+  if (!isSignedIn()) {
+    toast("Please sign in first.");
+    openAccount();
+    return;
+  }
+  $("tobyVideoModal").style.display = "flex";
 }
-#studyModal label {
-  display: block;
-  margin-top: 15px;
-  color: #cbd4ee;
-  font-size: 13px;
+
+function closeTobyVideo() {
+  $("tobyVideoModal").style.display = "none";
 }
-</style>
 
-<div class="overlay" id="studyModal">
-  <div class="modal">
-    <h2>📚 Toby AI Study Mode</h2>
-    <p>Learn, practise and test your knowledge.</p>
-
-    <label for="studySubject">Choose a subject</label>
-    <select id="studySubject">
-      <option>Mathematics</option>
-      <option>English</option>
-      <option>Science</option>
-      <option>Geography</option>
-      <option>History</option>
-      <option>French</option>
-      <option>Other</option>
-    </select>
-
-    <label for="studyTopic">What topic do you want to study?</label>
-    <input id="studyTopic" placeholder="Enter your topic">
-
-    <label for="studyMode">Choose a learning activity</label>
-    <select id="studyMode">
-      <option value="explain">Explain the topic step by step</option>
-      <option value="quiz">Give me a quiz and mark my answers</option>
-      <option value="notes">Create simple study notes</option>
-      <option value="flashcards">Create revision flashcards</option>
-      <option value="test">Give me a practice test</option>
-    </select>
-
-    <div class="modal-actions">
-      <button class="primary" onclick="startStudyMode()">Start studying</button>
-      <button class="secondary" onclick="closeStudyMode()">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  const menu = document.getElementById("attachMenu");
-
-  if (menu) {
-    const button = document.createElement("button");
-    button.textContent = "📚 Toby AI Study Mode";
-    button.onclick = () => window.openStudyMode();
-    menu.appendChild(button);
+function submitTobyVideo() {
+  const prompt = $("tobyVideoPrompt").value.trim();
+  if (!prompt) {
+    toast("Please describe your video first.");
+    return;
   }
 
-  window.openStudyMode = function () {
-    if (!clerk || !clerk.user) {
-      toast("Please sign in first.");
-      openAccount();
-      return;
-    }
+  $("tobyVideoStatus").textContent =
+    "Your video idea is ready, but video creation is not connected yet.";
+  toast("Video generation is coming soon.");
+}
 
-    $("attachMenu").style.display = "none";
-    $("studyModal").style.display = "flex";
-  };
-
-  window.closeStudyMode = function () {
-    $("studyModal").style.display = "none";
-  };
-
-  window.startStudyMode = function () {
-    const subject = $("studySubject").value;
-    const topic = $("studyTopic").value.trim();
-    const mode = $("studyMode").value;
-
-    if (!topic) {
-      toast("Please enter a topic first.");
-      return;
-    }
-
-    const instructions = {
-      explain: "Explain this topic step by step in simple language.",
-      quiz: "Create a quiz about this topic. Ask one question at a time and mark my answers.",
-      notes: "Create clear, short study notes about this topic.",
-      flashcards: "Create useful revision flashcards with questions and answers.",
-      test: "Create a practice test about this topic and mark my answers."
-    };
-
-    const prompt =
-      "I am using Toby AI Study Mode. Subject: " + subject +
-      ". Topic: " + topic + ". " + instructions[mode] +
-      " Use language suitable for a Grade 9 student.";
-
-    closeStudyMode();
-    $("message").value = prompt;
-    sendMessage();
-  };
-})();
+window.addEventListener("load",() => {
+  checkServer();
+  startClerk();
+});
 </script>
-<!-- END TOBY AI STUDY MODE -->
-   
 </body>
 </html>
