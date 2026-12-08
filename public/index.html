@@ -1464,6 +1464,371 @@ function submitTobyVideo() {
   toast("Video generation is coming soon.");
 }
 
+/* ===========================
+   TOBY AI FRIENDS
+=========================== */
+
+let currentFriendUsername = "";
+
+function openFriends(){
+  if(!isSignedIn()){
+    toast("Please sign in to use Friends.");
+    openAccount();
+    return;
+  }
+
+  $("friendsModal").style.display = "flex";
+  loadFriends();
+}
+
+function closeFriends(){
+  $("friendsModal").style.display = "none";
+}
+
+async function loadFriends(){
+  try{
+    const [profileData,requestData,friendsData] = await Promise.all([
+      api("/friends/profile"),
+      api("/friends/requests"),
+      api("/friends")
+    ]);
+
+    const profile = profileData.profile;
+
+    if(profile){
+      $("friendUsername").value = profile.username || "";
+      $("friendDisplayName").value = profile.display_name || "";
+      $("friendProfileStatus").textContent =
+        "Your username: @" + profile.username;
+    }else{
+      $("friendProfileStatus").textContent =
+        "Choose a username to create your Friends profile.";
+    }
+
+    renderFriendRequests(requestData.requests || []);
+    renderMyFriends(friendsData.friends || []);
+
+  }catch(error){
+    toast("Couldn't load Friends: " + error.message);
+  }
+}
+
+async function saveFriendProfile(){
+  const username = $("friendUsername").value.trim();
+  const displayName = $("friendDisplayName").value.trim();
+
+  if(!username){
+    toast("Choose a username first.");
+    return;
+  }
+
+  try{
+    const data = await api("/friends/profile",{
+      method:"PUT",
+      body:JSON.stringify({username,displayName})
+    });
+
+    const profile = data.profile || {};
+    $("friendProfileStatus").textContent =
+      "Profile saved: @" + (profile.username || username);
+
+    toast("Friends profile saved!");
+    await loadFriends();
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+async function searchFriends(){
+  const username = $("friendSearchInput").value.trim();
+  const results = $("friendSearchResults");
+
+  if(!username){
+    toast("Enter a username to search.");
+    return;
+  }
+
+  results.textContent = "Searching...";
+
+  try{
+    const data = await api(
+      "/friends/search?username=" + encodeURIComponent(username)
+    );
+
+    results.replaceChildren();
+
+    const users = data.users || [];
+
+    if(!users.length){
+      results.textContent = "No users found.";
+      return;
+    }
+
+    users.forEach(user=>{
+      const row = document.createElement("div");
+      row.className = "friend-row";
+
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = user.display_name || user.username;
+
+      const handle = document.createElement("small");
+      handle.textContent = "@" + user.username;
+
+      info.append(name,handle);
+
+      const button = document.createElement("button");
+      button.className = "friend-primary";
+      button.textContent = "Add friend";
+
+      button.onclick = ()=>sendFriendRequest(user.username);
+
+      row.append(info,button);
+      results.appendChild(row);
+    });
+
+  }catch(error){
+    results.textContent = error.message;
+  }
+}
+
+async function sendFriendRequest(username){
+  try{
+    await api("/friends/requests",{
+      method:"POST",
+      body:JSON.stringify({username})
+    });
+
+    toast("Friend request sent!");
+    await loadFriends();
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+function renderFriendRequests(requests){
+  const container = $("friendRequests");
+  container.replaceChildren();
+
+  if(!requests.length){
+    container.textContent = "No friend requests yet.";
+    container.className = "friend-empty";
+    return;
+  }
+
+  container.className = "";
+
+  requests.forEach(request=>{
+    const incoming =
+      request.direction === "incoming" ||
+      String(request.receiver_id) === String(clerk.user.id);
+
+    const username = incoming
+      ? request.sender_username
+      : request.receiver_username;
+
+    const row = document.createElement("div");
+    row.className = "friend-row";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = "@" + (username || "User");
+
+    const status = document.createElement("small");
+    status.textContent = incoming
+      ? "Wants to be your friend"
+      : "Request sent";
+
+    info.append(name,status);
+    row.appendChild(info);
+
+    if(incoming){
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+
+      const accept = document.createElement("button");
+      accept.className = "friend-primary";
+      accept.textContent = "Accept";
+      accept.onclick = ()=>respondFriendRequest(request.id,"accept");
+
+      const decline = document.createElement("button");
+      decline.textContent = "Decline";
+      decline.onclick = ()=>respondFriendRequest(request.id,"decline");
+
+      actions.append(accept,decline);
+      row.appendChild(actions);
+    }
+
+    container.appendChild(row);
+  });
+}
+
+async function respondFriendRequest(id,action){
+  try{
+    await api("/friends/requests/" + encodeURIComponent(id) + "/respond",{
+      method:"POST",
+      body:JSON.stringify({action})
+    });
+
+    toast(action === "accept" ? "Friend added!" : "Request declined.");
+    await loadFriends();
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+function renderMyFriends(friends){
+  const container = $("myFriends");
+  container.replaceChildren();
+
+  if(!friends.length){
+    container.textContent = "Your friends will appear here.";
+    container.className = "friend-empty";
+    return;
+  }
+
+  container.className = "";
+
+  friends.forEach(friend=>{
+    const row = document.createElement("div");
+    row.className = "friend-row";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = friend.display_name || friend.username;
+
+    const handle = document.createElement("small");
+    handle.textContent = "@" + friend.username;
+
+    info.append(name,handle);
+
+    const button = document.createElement("button");
+    button.className = "friend-primary";
+    button.textContent = "Message";
+    button.onclick = ()=>openFriendChat(friend.username);
+
+    row.append(info,button);
+    container.appendChild(row);
+  });
+}
+
+async function openFriendChat(username){
+  currentFriendUsername = username;
+
+  $("friendChatSection").style.display = "block";
+  $("friendChatTitle").textContent = "Chat with @" + username;
+  $("friendMessages").textContent = "Loading messages...";
+
+  try{
+    const data = await api(
+      "/friends/messages/" + encodeURIComponent(username)
+    );
+
+    renderFriendMessages(data.messages || []);
+
+  }catch(error){
+    $("friendMessages").textContent = error.message;
+  }
+}
+
+function renderFriendMessages(messages){
+  const container = $("friendMessages");
+  container.replaceChildren();
+
+  if(!messages.length){
+    container.textContent = "No messages yet. Say hello!";
+    return;
+  }
+
+  messages.forEach(message=>{
+    const bubble = document.createElement("div");
+    bubble.className = "friend-message";
+
+    const sender = document.createElement("small");
+    sender.textContent = message.sender_username || "Friend";
+
+    const content = document.createElement("div");
+    content.textContent = message.content || "";
+
+    bubble.append(sender,content);
+    container.appendChild(bubble);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendFriendMessage(){
+  const input = $("friendMessageInput");
+  const content = input.value.trim();
+
+  if(!currentFriendUsername || !content) return;
+
+  try{
+    await api(
+      "/friends/messages/" + encodeURIComponent(currentFriendUsername),
+      {
+        method:"POST",
+        body:JSON.stringify({content})
+      }
+    );
+
+    input.value = "";
+    await openFriendChat(currentFriendUsername);
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+async function blockCurrentFriend(){
+  if(!currentFriendUsername) return;
+
+  if(!confirm("Block @" + currentFriendUsername + "?")){
+    return;
+  }
+
+  try{
+    await api("/friends/block",{
+      method:"POST",
+      body:JSON.stringify({username:currentFriendUsername})
+    });
+
+    toast("User blocked.");
+    currentFriendUsername = "";
+    $("friendChatSection").style.display = "none";
+    await loadFriends();
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+async function reportCurrentFriend(){
+  if(!currentFriendUsername) return;
+
+  const reason = prompt("Why are you reporting this user?");
+
+  if(!reason || !reason.trim()) return;
+
+  try{
+    await api("/friends/report",{
+      method:"POST",
+      body:JSON.stringify({
+        username:currentFriendUsername,
+        reason:reason.trim()
+      })
+    });
+
+    toast("Report submitted.");
+
+  }catch(error){
+    toast(error.message);
+  }
+}
+
 window.addEventListener("load",() => {
   checkServer();
   startClerk();
